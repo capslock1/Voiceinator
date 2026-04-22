@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Voiceinator")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+36b2fc1ad223a05e161598d66af881aef94c917f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Voiceinator")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Voiceinator")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
