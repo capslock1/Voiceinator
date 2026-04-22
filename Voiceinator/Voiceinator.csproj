@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+    <ItemGroup>
+				<ProjectReference Include="..\SlopperEngine\SlopperEngine\SlopperEngine.csproj" />
+				<PackageReference Include="ManySpeech.MoonshineAsr" Version="1.1.1" />
+				<PackageReference Include="NAudio" Version="2.3.0" />
+				<PackageReference Include="LMSupply.Transcriber" Version="0.32.0" />
+    </ItemGroup>
+
+    <Target Name="IsolateAssembly" AfterTargets = "Build">
+        <MakeDir Directories = "$(MSBuildProjectDirectory)\LatestOutput"/>
+
+        <Copy
+            SourceFiles = "$(OutputPath)\Voiceinator.dll;$(OutputPath)\Voiceinator.pdb"
+            DestinationFolder = "$(MSBuildProjectDirectory)\LatestOutput"
+        />
+    </Target>
+
+</Project>
