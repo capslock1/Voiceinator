@@ -135,41 +135,6 @@
           }
         }
       },
-      "ManySpeech.AliFsmnVad/1.1.4": {
-        "type": "package",
-        "dependencies": {
-          "ManySpeech.SpeechFeatures": "1.1.7",
-          "Microsoft.ML.OnnxRuntime": "1.22.1"
-        },
-        "compile": {
-          "lib/net8.0/ManySpeech.AliFsmnVad.dll": {}
-        },
-        "runtime": {
-          "lib/net8.0/ManySpeech.AliFsmnVad.dll": {}
-        }
-      },
-      "ManySpeech.MoonshineAsr/1.1.1": {
-        "type": "package",
-        "dependencies": {
-          "ManySpeech.AliFsmnVad": "1.1.4",
-          "Microsoft.ML.OnnxRuntime": "1.22.1"
-        },
-        "compile": {
-          "lib/net9.0/ManySpeech.MoonshineAsr.dll": {}
-        },
-        "runtime": {
-          "lib/net9.0/ManySpeech.MoonshineAsr.dll": {}
-        }
-      },
-      "ManySpeech.SpeechFeatures/1.1.7": {
-        "type": "package",
-        "compile": {
-          "lib/net9.0/SpeechFeatures.dll": {}
-        },
-        "runtime": {
-          "lib/net9.0/SpeechFeatures.dll": {}
-        }
-      },
       "MathNet.Numerics/5.0.0": {
         "type": "package",
         "compile": {
@@ -192,65 +157,9 @@
           "build/netstandard2.1/_._": {}
         },
         "runtimeTargets": {
-          "runtimes/android/native/onnxruntime.aar": {
-            "assetType": "native",
-            "rid": "android"
-          },
-          "runtimes/ios/native/onnxruntime.xcframework.zip": {
+          "runtimes/ios/native/_._": {
             "assetType": "native",
             "rid": "ios"
-          },
-          "runtimes/linux-arm64/native/libonnxruntime.so": {
-            "assetType": "native",
-            "rid": "linux-arm64"
-          },
-          "runtimes/linux-arm64/native/libonnxruntime_providers_shared.so": {
-            "assetType": "native",
-            "rid": "linux-arm64"
-          },
-          "runtimes/linux-x64/native/libonnxruntime.so": {
-            "assetType": "native",
-            "rid": "linux-x64"
-          },
-          "runtimes/linux-x64/native/libonnxruntime_providers_shared.so": {
-            "assetType": "native",
-            "rid": "linux-x64"
-          },
-          "runtimes/osx-arm64/native/libonnxruntime.dylib": {
-            "assetType": "native",
-            "rid": "osx-arm64"
-          },
-          "runtimes/win-arm64/native/onnxruntime.dll": {
-            "assetType": "native",
-            "rid": "win-arm64"
-          },
-          "runtimes/win-arm64/native/onnxruntime.lib": {
-            "assetType": "native",
-            "rid": "win-arm64"
-          },
-          "runtimes/win-arm64/native/onnxruntime_providers_shared.dll": {
-            "assetType": "native",
-            "rid": "win-arm64"
-          },
-          "runtimes/win-arm64/native/onnxruntime_providers_shared.lib": {
-            "assetType": "native",
-            "rid": "win-arm64"
-          },
-          "runtimes/win-x64/native/onnxruntime.dll": {
-            "assetType": "native",
-            "rid": "win-x64"
-          },
-          "runtimes/win-x64/native/onnxruntime.lib": {
-            "assetType": "native",
-            "rid": "win-x64"
-          },
-          "runtimes/win-x64/native/onnxruntime_providers_shared.dll": {
-            "assetType": "native",
-            "rid": "win-x64"
-          },
-          "runtimes/win-x64/native/onnxruntime_providers_shared.lib": {
-            "assetType": "native",
-            "rid": "win-x64"
           }
         }
       },
@@ -766,92 +675,6 @@
         "lmsupply.transcriber.nuspec"
       ]
     },
-    "ManySpeech.AliFsmnVad/1.1.4": {
-      "sha512": "t1McqwkE+ZCOqCYsdf198dx+ip+EFRKham3wrIPULFo2oo7GrHx+mtuU3/gQmsf3y6dSCEasckBKGmxc2W+sOQ==",
-      "type": "package",
-      "path": "manyspeech.alifsmnvad/1.1.4",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "App_Readme/LICENSE",
-        "App_Readme/README.md",
-        "App_Readme/README.zh_CN.md",
-        "lib/net461/ManySpeech.AliFsmnVad.dll",
-        "lib/net472/ManySpeech.AliFsmnVad.dll",
-        "lib/net48/ManySpeech.AliFsmnVad.dll",
-        "lib/net6.0/ManySpeech.AliFsmnVad.dll",
-        "lib/net8.0-android34.0/ManySpeech.AliFsmnVad.dll",
-        "lib/net8.0-android34.0/ManySpeech.AliFsmnVad.xml",
-        "lib/net8.0-ios18.0/ManySpeech.AliFsmnVad.dll",
-        "lib/net8.0-maccatalyst18.0/ManySpeech.AliFsmnVad.dll",
-        "lib/net8.0-windows10.0.19041/ManySpeech.AliFsmnVad.dll",
-        "lib/net8.0/ManySpeech.AliFsmnVad.dll",
-        "lib/netcoreapp3.1/ManySpeech.AliFsmnVad.dll",
-        "lib/netstandard2.0/ManySpeech.AliFsmnVad.dll",
-        "lib/netstandard2.1/ManySpeech.AliFsmnVad.dll",
-        "manyspeech.alifsmnvad.1.1.4.nupkg.sha512",
-        "manyspeech.alifsmnvad.nuspec"
-      ]
-    },
-    "ManySpeech.MoonshineAsr/1.1.1": {
-      "sha512": "1ynpBDSB+aQck8Bi5qRT9pO0azvk/Gesl26qjz9RSHJXEcxvO38Y3h37PBQFfAwyW8a+Se6+TF2ECraOLoMorA==",
-      "type": "package",
-      "path": "manyspeech.moonshineasr/1.1.1",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "App_Readme/LICENSE",
-        "App_Readme/README.md",
-        "App_Readme/README.zh_CN.md",
-        "lib/net461/ManySpeech.MoonshineAsr.dll",
-        "lib/net472/ManySpeech.MoonshineAsr.dll",
-        "lib/net48/ManySpeech.MoonshineAsr.dll",
-        "lib/net6.0/ManySpeech.MoonshineAsr.dll",
-        "lib/net8.0/ManySpeech.MoonshineAsr.dll",
-        "lib/net9.0-android35.0/ManySpeech.MoonshineAsr.dll",
-        "lib/net9.0-android35.0/ManySpeech.MoonshineAsr.xml",
-        "lib/net9.0-ios18.0/ManySpeech.MoonshineAsr.dll",
-        "lib/net9.0-maccatalyst18.0/ManySpeech.MoonshineAsr.dll",
-        "lib/net9.0-windows10.0.19041/ManySpeech.MoonshineAsr.dll",
-        "lib/net9.0/ManySpeech.MoonshineAsr.dll",
-        "lib/netcoreapp3.1/ManySpeech.MoonshineAsr.dll",
-        "lib/netstandard2.0/ManySpeech.MoonshineAsr.dll",
-        "lib/netstandard2.1/ManySpeech.MoonshineAsr.dll",
-        "manyspeech.moonshineasr.1.1.1.nupkg.sha512",
-        "manyspeech.moonshineasr.nuspec"
-      ]
-    },
-    "ManySpeech.SpeechFeatures/1.1.7": {
-      "sha512": "P1+b5aXayN5/iOfsZszC8aadstnxEL6n6Eq3airHtTmbrmwLQK1/qakeSFnJ+NqJpWhRWwVmVnY8ZgmPZC26Uw==",
-      "type": "package",
-      "path": "manyspeech.speechfeatures/1.1.7",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "App_Readme/LICENSE",
-        "App_Readme/README.EN.md",
-        "App_Readme/README.md",
-        "lib/net45/SpeechFeatures.dll",
-        "lib/net461/SpeechFeatures.dll",
-        "lib/net472/SpeechFeatures.dll",
-        "lib/net48/SpeechFeatures.dll",
-        "lib/net6.0/SpeechFeatures.dll",
-        "lib/net7.0/SpeechFeatures.dll",
-        "lib/net8.0-android34.0/SpeechFeatures.dll",
-        "lib/net8.0-android34.0/SpeechFeatures.xml",
-        "lib/net8.0-ios18.0/SpeechFeatures.dll",
-        "lib/net8.0-maccatalyst18.0/SpeechFeatures.dll",
-        "lib/net8.0-windows10.0.19041/SpeechFeatures.dll",
-        "lib/net8.0/SpeechFeatures.dll",
-        "lib/net9.0/SpeechFeatures.dll",
-        "lib/netcoreapp2.1.30/SpeechFeatures.dll",
-        "lib/netcoreapp3.1/SpeechFeatures.dll",
-        "lib/netstandard2.0/SpeechFeatures.dll",
-        "lib/netstandard2.1/SpeechFeatures.dll",
-        "manyspeech.speechfeatures.1.1.7.nupkg.sha512",
-        "manyspeech.speechfeatures.nuspec"
-      ]
-    },
     "MathNet.Numerics/5.0.0": {
       "sha512": "pg1W2VwaEQMAiTpGK840hZgzavnqjlCMTVSbtVCXVyT+7AX4mc1o89SPv4TBlAjhgCOo9c1Y+jZ5m3ti2YgGgA==",
       "type": "package",
@@ -1335,7 +1158,6 @@
   "projectFileDependencyGroups": {
     "net10.0": [
       "LMSupply.Transcriber >= 0.32.0",
-      "ManySpeech.MoonshineAsr >= 1.1.1",
       "NAudio >= 2.3.0",
       "SlopperEngine >= 1.0.0"
     ]
@@ -1397,10 +1219,6 @@
           "LMSupply.Transcriber": {
             "target": "Package",
             "version": "[0.32.0, )"
-          },
-          "ManySpeech.MoonshineAsr": {
-            "target": "Package",
-            "version": "[1.1.1, )"
           },
           "NAudio": {
             "target": "Package",

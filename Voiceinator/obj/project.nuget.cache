@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "Gp2gDq+KIAk=",
+  "dgSpecHash": "l4JGidSnxXM=",
   "success": true,
   "projectFilePath": "D:\\unzip lole\\zip_lole\\zip lole\\Projecten\\Slop\\Voiceinator\\Voiceinator\\Voiceinator.csproj",
   "expectedPackageFiles": [
@@ -11,9 +11,6 @@
     "C:\\Users\\cstor\\.nuget\\packages\\douglasdwyer.jitilverification\\0.1.4\\douglasdwyer.jitilverification.0.1.4.nupkg.sha512",
     "C:\\Users\\cstor\\.nuget\\packages\\lmsupply.core\\0.32.0\\lmsupply.core.0.32.0.nupkg.sha512",
     "C:\\Users\\cstor\\.nuget\\packages\\lmsupply.transcriber\\0.32.0\\lmsupply.transcriber.0.32.0.nupkg.sha512",
-    "C:\\Users\\cstor\\.nuget\\packages\\manyspeech.alifsmnvad\\1.1.4\\manyspeech.alifsmnvad.1.1.4.nupkg.sha512",
-    "C:\\Users\\cstor\\.nuget\\packages\\manyspeech.moonshineasr\\1.1.1\\manyspeech.moonshineasr.1.1.1.nupkg.sha512",
-    "C:\\Users\\cstor\\.nuget\\packages\\manyspeech.speechfeatures\\1.1.7\\manyspeech.speechfeatures.1.1.7.nupkg.sha512",
     "C:\\Users\\cstor\\.nuget\\packages\\mathnet.numerics\\5.0.0\\mathnet.numerics.5.0.0.nupkg.sha512",
     "C:\\Users\\cstor\\.nuget\\packages\\microsoft.ml.onnxruntime\\1.24.4\\microsoft.ml.onnxruntime.1.24.4.nupkg.sha512",
     "C:\\Users\\cstor\\.nuget\\packages\\microsoft.ml.onnxruntime.managed\\1.24.4\\microsoft.ml.onnxruntime.managed.1.24.4.nupkg.sha512",

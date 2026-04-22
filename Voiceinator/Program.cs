@@ -1,17 +1,11 @@
 ﻿namespace Voiceinator;
 
-using ManySpeech.MoonshineAsr.Model;
-using ManySpeech.MoonshineAsr;
 using SlopperEngine.Windowing;
 using SlopperEngine.Core.Mods;
 using System.Reflection;
 using NAudio.Wave;
-using System;
 using System.IO;
-using System.Collections.Generic;
-using System.Linq;
 using LMSupply.Transcriber;
-using System.Runtime.CompilerServices;
 using System.Diagnostics;
 
 public class Program : ISlopModEvents
