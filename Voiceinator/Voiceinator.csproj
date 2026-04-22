@@ -8,7 +8,6 @@
 
     <ItemGroup>
 				<ProjectReference Include="..\SlopperEngine\SlopperEngine\SlopperEngine.csproj" />
-				<PackageReference Include="ManySpeech.MoonshineAsr" Version="1.1.1" />
 				<PackageReference Include="NAudio" Version="2.3.0" />
 				<PackageReference Include="LMSupply.Transcriber" Version="0.32.0" />
     </ItemGroup>
