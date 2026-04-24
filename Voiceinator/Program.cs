@@ -2,14 +2,20 @@
 
 using SlopperEngine.Windowing;
 using SlopperEngine.Core.Mods;
-using System.Reflection;
 using NAudio.Wave;
-using System.IO;
 using LMSupply.Transcriber;
-using System.Diagnostics;
+using SlopperEngine.SceneObjects;
+using SlopperEngine.Rendering;
+using SlopperEngine.Core.SceneComponents;
+using System.Threading;
 
 public class Program : ISlopModEvents
 {
+	public const int TranscriptionSampleRate = 16000;
+	public static WaveFormat TranscriptionFormat = WaveFormat.CreateIeeeFloatWaveFormat(TranscriptionSampleRate, 1);
+	public static ITranscriberModel? Transcriber;
+	public static WaveInEvent? Recorder;
+
 	public static void Main()
 	{
 		MainContext.Main();
@@ -17,15 +23,49 @@ public class Program : ISlopModEvents
 
 	public static void OnModLoad()
 	{
+		MainContext.MultithreadedFrameUpdate = false;
+
+		Scene mainScene = Scene.CreateEmpty();
+		UIRenderer rend = new();
+		rend.Resize(new(500, 375));
+		mainScene.Renderers.Add(rend);
+		mainScene.Components.Add(new UpdateHandler());
+
+		Window w = Window.Create(new(new(500, 375), Title: "Voiceinator"));
+		w.CenterWindow();
+		w.Scene = mainScene;
+		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
+		w.Closing += c =>
+		{
+			// just nuke the whole program if main gets closed to be honest
+			for(int i = Scene.ActiveScenes.Count-1; i >= 0; i--)
+				Scene.ActiveScenes[i].Destroy();
+			for(int i = Window.AllWindows.Count-1; i >= 0; i--)
+				if(Window.AllWindows[i] != w)
+					Window.AllWindows[i].Close();
+		};
+
 		// https://github.com/iyulab/lm-supply
 		// this is the placer
-		if(!SlopModInfo.TryGetInfo(Assembly.GetExecutingAssembly(), out var thisMod))
-			throw new System.Exception("sell everything");
-
 		var trans = LocalTranscriber.LoadAsync("default");
-		var transcriber = trans.Result;
+		Transcriber = trans.Result;
+
+		Recorder = new WaveInEvent
+		{
+			DeviceNumber = 0, // indicates which microphone to use
+			WaveFormat = Program.TranscriptionFormat,
+			BufferMilliseconds = 1000
+		};
+
+		RealtimeTranscriber transcribinator = new();
+		System.Console.WriteLine("start transcription");
+		transcribinator.TryStartTranscription();
+		Thread.Sleep(10000);
+		transcribinator.TranscriptionFinished += a => System.Console.WriteLine($"done: {a}");
+		transcribinator.StopTranscription();
+
 		
-		string ModelPath = thisMod.AssetFolderPath + "/moonshine-base-en-onnx";
+		/*
 		float[] samples;
 		int sampleRate;
 		using(var audioFile = new AudioFileReader(ModelPath + "/test_wavs/0.wav"))
@@ -36,15 +76,14 @@ public class Program : ISlopModEvents
 		}
 
 		var wavStream = new MemoryStream(samples.Length);
-		WaveFileWriter writer = new(wavStream, WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1));
-		writer.WriteSamples(samples, 0, samples.Length);
-		writer.Flush();
+		using( WaveFileWriter writer = new(wavStream, WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1)) )
+			writer.WriteSamples(samples, 0, samples.Length);
 		wavStream.Seek(0, SeekOrigin.Begin);
 
 		Stopwatch watch = new();
 		watch.Start();
 		var transcription = transcriber.TranscribeAsync(wavStream);
 		System.Console.WriteLine(transcription.Result.Text);
-		System.Console.WriteLine(watch.Elapsed);
+		System.Console.WriteLine(watch.Elapsed);//*/
 	}
 }
