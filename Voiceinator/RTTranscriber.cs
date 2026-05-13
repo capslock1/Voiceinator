@@ -16,8 +16,10 @@ public static class RTTranscriber
 	public static WaveInEvent Recorder;
 	public static event Action<string>? TranscriptionFinished;
 	public static bool Recording => recording;
+	public static bool Transcribing => processings > 0;
 
 	static volatile bool recording = false;
+	static volatile int processings = 0;
 	static (MemoryStream mem, WaveFileWriter wav) buffer;
 
 	static RTTranscriber()
@@ -36,10 +38,10 @@ public static class RTTranscriber
 	public static void StartTranscribing()
 	{
 		recording = true;
-		Recorder.StartRecording();
-		Recorder.DataAvailable += OnWave;
 		buffer.mem = new MemoryStream(TranscriptionSampleRate);
 		buffer.wav = new WaveFileWriter(buffer.mem, TranscriptionFormat);
+		Recorder.StartRecording();
+		Recorder.DataAvailable += OnWave;
 	}
 
 	static void OnWave(object? sender, WaveInEventArgs args)
@@ -52,15 +54,20 @@ public static class RTTranscriber
 		recording = false;
 		Recorder.StopRecording();
 		Recorder.DataAvailable -= OnWave;
-		buffer.wav.Dispose();
+		buffer.wav.Flush();
 		var memm = buffer.mem;
+		processings++;
 		Task.Run(ProcessBackBuffer);
 		
 		async void ProcessBackBuffer()
 		{
-			memm.Seek(0, SeekOrigin.Begin);
-			var transcription = await Transcriber.TranscribeAsync(buffer.mem);
-			TranscriptionFinished?.Invoke(transcription.Text);
+			try
+			{
+				memm.Seek(0, SeekOrigin.Begin);
+				var transcription = await Transcriber.TranscribeAsync(buffer.mem);
+				TranscriptionFinished?.Invoke(transcription.Text);
+			}
+			finally{processings--;}
 		}
 	}
 }

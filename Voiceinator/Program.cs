@@ -5,6 +5,7 @@ using SlopperEngine.Core.Mods;
 using SlopperEngine.SceneObjects;
 using SlopperEngine.Rendering;
 using SlopperEngine.Core.SceneComponents;
+using SlopperEngine.UI.Base;
 
 public class Program : ISlopModEvents
 {
@@ -37,6 +38,12 @@ public class Program : ISlopModEvents
 					Window.AllWindows[i].Close();
 		};
 
-
+		UIElement container = new();
+		mainScene.Children.Add(container);
+		TranscribeListener listener = new()
+		{
+			LocalShape = new(.5f,.5f,.5f,.5f)
+		};
+		container.UIChildren.Add(listener);
 	}
 }
