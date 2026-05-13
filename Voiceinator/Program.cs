@@ -19,7 +19,10 @@ public class Program : ISlopModEvents
 		MainContext.MultithreadedFrameUpdate = false;
 
 		Scene mainScene = Scene.CreateEmpty();
-		UIRenderer rend = new();
+		UIRenderer rend = new()
+		{
+			ClearColor = default,
+		};
 		rend.Resize(new(500, 375));
 		mainScene.Renderers.Add(rend);
 		mainScene.Components.Add(new UpdateHandler());
@@ -45,5 +48,6 @@ public class Program : ISlopModEvents
 			LocalShape = new(.5f,.5f,.5f,.5f)
 		};
 		container.UIChildren.Add(listener);
+		container.UIChildren.Add(new VolumeDisplay{LocalShape = new(0,0,0.05f, 1)});
 	}
 }

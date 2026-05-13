@@ -5,6 +5,8 @@ using System.IO;
 using LMSupply.Transcriber;
 using System.Threading.Tasks;
 using System;
+using System.Runtime.InteropServices.Marshalling;
+using System.Runtime.CompilerServices;
 
 // https://github.com/iyulab/lm-supply
 // this is the placer
@@ -17,9 +19,11 @@ public static class RTTranscriber
 	public static event Action<string>? TranscriptionFinished;
 	public static bool Recording => recording;
 	public static bool Transcribing => processings > 0;
+	public static float CurrentVolume => soundMag;
 
 	static volatile bool recording = false;
 	static volatile int processings = 0;
+	static volatile float soundMag = 0;
 	static (MemoryStream mem, WaveFileWriter wav) buffer;
 
 	static RTTranscriber()
@@ -31,7 +35,7 @@ public static class RTTranscriber
 		{
 			DeviceNumber = 0, // indicates which microphone to use
 			WaveFormat = TranscriptionFormat,
-			BufferMilliseconds = 1000
+			BufferMilliseconds = 100
 		};
 	}
 
@@ -44,9 +48,23 @@ public static class RTTranscriber
 		Recorder.DataAvailable += OnWave;
 	}
 
-	static void OnWave(object? sender, WaveInEventArgs args)
+	static unsafe void OnWave(object? sender, WaveInEventArgs args)
 	{
 		buffer.wav.Write(args.Buffer, 0, args.BytesRecorded);
+		
+		Span<float> checkMag;
+		fixed(void* point = args.Buffer)
+		{
+			checkMag = new Span<float>(point, args.BytesRecorded / sizeof(float));
+			float greatest = 0;
+			for(int i = 0; i<checkMag.Length; i++)
+			{
+				ref float f = ref checkMag[i];
+				f *= 8;
+				greatest = float.Max(greatest, float.Abs(f));
+			}
+			soundMag = greatest;
+		}
 	}
 
 	public static void StopTranscription()

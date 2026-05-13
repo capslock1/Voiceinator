@@ -8,19 +8,24 @@ namespace Voiceinator;
 
 public class TranscribeListener : UIElement
 {
+	public Keys KeyToListen = Keys.L;
+
 	TextBox box;
 
 	public TranscribeListener()
 	{
-		box = new();
+		box = new()
+		{
+			Text = "buh",
+			Scale = 1,
+			BackgroundColor = Color.Black,
+			Horizontal = Alignment.Middle
+		};
 		UIChildren.Add(box);
 		RTTranscriber.TranscriptionFinished += v => {
-			box.Text = v;
+			box.Text = string.IsNullOrEmpty(v) ? "gruh!" : v;
 			SimulatedKeyboard.SendString(v);
 		};
-		box.Text = "buh";
-		box.Scale = 1;
-		box.BackgroundColor = Color.Black;
 	}
 
 	[OnInputUpdate]
@@ -30,13 +35,13 @@ public class TranscribeListener : UIElement
 			box.TextColor = Color.Yellow;
 		else box.TextColor = Color.LimeGreen;
 
-		if(args.KeyboardState.IsKeyPressed(Keys.L) && args.KeyboardState.IsKeyDown(Keys.LeftControl))
+		if(args.KeyboardState.IsKeyPressed(KeyToListen) && args.KeyboardState.IsKeyDown(Keys.LeftControl))
 		{
 			System.Console.WriteLine("start listen");
 			RTTranscriber.StartTranscribing();
 		}
 
-		if(RTTranscriber.Recording && args.KeyboardState.IsKeyReleased(Keys.L))
+		if(RTTranscriber.Recording && args.KeyboardState.IsKeyReleased(KeyToListen))
 		{
 			System.Console.WriteLine("end listen");
 			RTTranscriber.StopTranscription();
