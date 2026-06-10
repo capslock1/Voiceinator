@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System;
 using System.Runtime.InteropServices.Marshalling;
 using System.Runtime.CompilerServices;
+using NAudio.CoreAudioApi;
 
 // https://github.com/iyulab/lm-supply
 // this is the placer

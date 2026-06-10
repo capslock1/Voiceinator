@@ -27,7 +27,7 @@ public class Program : ISlopModEvents
 		mainScene.Renderers.Add(rend);
 		mainScene.Components.Add(new UpdateHandler());
 
-		Window w = Window.Create(new(new(500, 375), Title: "Voiceinator"));
+		Window w = Window.Create(new(new(500, 375), Title: "Voiceinator", TransparentFrameBuffer:true));
 		w.CenterWindow();
 		w.Scene = mainScene;
 		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
