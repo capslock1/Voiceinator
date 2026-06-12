@@ -1,6 +1,6 @@
 using System.CodeDom.Compiler;
 using OpenTK.Mathematics;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Graphics.ShadingLanguage;
 using SlopperEngine.Core;
 using SlopperEngine.Graphics.GPUResources;

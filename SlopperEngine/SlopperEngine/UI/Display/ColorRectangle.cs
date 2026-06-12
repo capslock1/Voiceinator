@@ -14,7 +14,7 @@ public sealed class ColorRectangle : DisplayElement
     /// <summary>
     /// The color of this element.
     /// </summary>
-    public Color4 Color
+    public Color4<Rgba> Color
     {
         get => _color;
         set
@@ -23,14 +23,14 @@ public sealed class ColorRectangle : DisplayElement
             _material.Uniforms[_matTextureIndex].Value = (Vector4)value;
         }
     }
-    Color4 _color;
+    Color4<Rgba> _color;
 
     static SlopperShader? _shader;
     static int _matTextureIndex = -1;
 
     Material _material;
 
-    public ColorRectangle(Box2 localShape, Color4 color) : base(localShape)
+    public ColorRectangle(Box2 localShape, Color4<Rgba> color) : base(localShape)
     {
         Init();
         _color = color;
@@ -59,7 +59,7 @@ public sealed class ColorRectangle : DisplayElement
 
     protected override Material? GetMaterial()
     {
-        if (_color.A <= 0) return null; // dont render if alpha is zero. waste of resources
+        if (_color.W <= 0) return null; // dont render if alpha is zero. waste of resources
         return _material ?? Material.MissingMaterial;
     }
 }

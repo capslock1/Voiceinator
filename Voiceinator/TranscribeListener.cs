@@ -1,4 +1,4 @@
-using System.Drawing;
+using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
@@ -18,7 +18,7 @@ public class TranscribeListener : UIElement
 		{
 			Text = "buh",
 			Scale = 1,
-			BackgroundColor = Color.Black,
+			BackgroundColor = Color4.Black,
 			Horizontal = Alignment.Middle
 		};
 		UIChildren.Add(box);
@@ -32,8 +32,8 @@ public class TranscribeListener : UIElement
 	void OnInput(InputUpdateArgs args)
 	{
 		if(RTTranscriber.Transcribing)
-			box.TextColor = Color.Yellow;
-		else box.TextColor = Color.LimeGreen;
+			box.TextColor = Color4.Yellow;
+		else box.TextColor = Color4.Limegreen;
 
 		if(args.KeyboardState.IsKeyPressed(KeyToListen) && args.KeyboardState.IsKeyDown(Keys.LeftControl))
 		{

@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics;
 
@@ -9,12 +9,12 @@ namespace SlopperEngine.Graphics;
 /// </summary>
 public struct UniformDescription : IEquatable<UniformDescription>
 {
-    public readonly ActiveUniformType Type;
+    public readonly UniformType Type;
     public readonly int SizeBytes;
     public readonly string Name;
     public readonly int Location;
     public object? Value;
-    public UniformDescription(ActiveUniformType type, int sizeBytes, string name, int location)
+    public UniformDescription(UniformType type, int sizeBytes, string name, int location)
     {
         Type = type;
         SizeBytes = sizeBytes;

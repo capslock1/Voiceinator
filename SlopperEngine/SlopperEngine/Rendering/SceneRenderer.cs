@@ -4,7 +4,7 @@ using SlopperEngine.SceneObjects;
 using System.CodeDom.Compiler;
 using OpenTK.Mathematics;
 using SlopperEngine.Graphics.GPUResources.Textures;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Core;
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ public abstract class SceneRenderer : SceneObject
     /// <summary>
     /// The background color of the rendered frame, if used by inheriting classes.
     /// </summary>
-    public Color4 ClearColor = new(.1f,.2f,.35f,1);
+    public Color4<Rgba> ClearColor = new(.1f,.2f,.35f,1);
     /// <summary>
     /// Gets called ONCE on the render thread.
     /// </summary>
@@ -58,7 +58,7 @@ public abstract class SceneRenderer : SceneObject
 		globals.Time = _time;
         OnPreRender?.Invoke();
         OnPreRender = null;
-        GL.ClearColor(ClearColor.R, ClearColor.G, ClearColor.B, ClearColor.A);
+        GL.ClearColor(ClearColor);
         RenderInternal();
     }
     protected abstract void RenderInternal();

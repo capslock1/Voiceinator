@@ -1,4 +1,3 @@
-using System.Drawing;
 using OpenTK.Mathematics;
 using SlopperEngine.Core;
 using SlopperEngine.Core.Serialization;
@@ -47,9 +46,9 @@ public class TextBox : UIElement
     /// <summary>
     /// The color of the text.
     /// </summary>
-    public Color4 TextColor
+    public Color4<Rgba> TextColor
     {
-        get => (Color4)_textColor;
+        get => (Color4<Rgba>)_textColor;
         set
         {
             var val = (Vector4)value;
@@ -63,9 +62,9 @@ public class TextBox : UIElement
     /// <summary>
     /// The color of the background.
     /// </summary>
-    public Color4 BackgroundColor
+    public Color4<Rgba> BackgroundColor
     {
-        get => (Color4)_backgroundColor;
+        get => (Color4<Rgba>)_backgroundColor;
         set
         {
             var val = (Vector4)value;
@@ -101,19 +100,19 @@ public class TextBox : UIElement
     static int _matTextColIndex = -1;
 
 #pragma warning disable CS8618
-    public TextBox(Color4 textColor, Color4 backgroundColor = default) : base()
+    public TextBox(Color4<Rgba> textColor, Color4<Rgba> backgroundColor = default) : base()
 #pragma warning restore CS8618
     {
         Init();
         TextColor = textColor;
         BackgroundColor = backgroundColor;
     }
-    public TextBox() : this(Color.White, default) { }
+    public TextBox() : this(Color4.White, default) { }
     public TextBox(string text) : this()
     {
         Text = text;
     }
-    public TextBox(string text, Color4 textColor, Color4 backgroundColor = default) : this(textColor, backgroundColor)
+    public TextBox(string text, Color4<Rgba> textColor, Color4<Rgba> backgroundColor = default) : this(textColor, backgroundColor)
     {
         Text = text;
     }
@@ -126,8 +125,8 @@ public class TextBox : UIElement
             Init();
             Text = _currentText;
             Font = _currentFont;
-            BackgroundColor = (Color4)_backgroundColor;
-            TextColor = (Color4)_textColor;
+            BackgroundColor = (Color4<Rgba>)_backgroundColor;
+            TextColor = (Color4<Rgba>)_textColor;
         }
     }
 

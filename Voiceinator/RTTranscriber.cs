@@ -5,9 +5,6 @@ using System.IO;
 using LMSupply.Transcriber;
 using System.Threading.Tasks;
 using System;
-using System.Runtime.InteropServices.Marshalling;
-using System.Runtime.CompilerServices;
-using NAudio.CoreAudioApi;
 
 // https://github.com/iyulab/lm-supply
 // this is the placer
@@ -17,6 +14,7 @@ public static class RTTranscriber
 	public static WaveFormat TranscriptionFormat = WaveFormat.CreateIeeeFloatWaveFormat(TranscriptionSampleRate, 1);
 	public static ITranscriberModel Transcriber;
 	public static WaveInEvent Recorder;
+	public static float MicrophoneGain = 3f; 
 	public static event Action<string>? TranscriptionFinished;
 	public static bool Recording => recording;
 	public static bool Transcribing => processings > 0;
@@ -61,7 +59,7 @@ public static class RTTranscriber
 			for(int i = 0; i<checkMag.Length; i++)
 			{
 				ref float f = ref checkMag[i];
-				f *= 8;
+				f *= MicrophoneGain;
 				greatest = float.Max(greatest, float.Abs(f));
 			}
 			soundMag = greatest;

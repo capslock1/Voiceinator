@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Graphics.GPUResources;
 

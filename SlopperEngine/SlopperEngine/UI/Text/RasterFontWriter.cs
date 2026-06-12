@@ -82,6 +82,6 @@ public static class RasterFontWriter
             }
         }
 
-        return Texture2D.Create(totalWidth, totalHeight, OpenTK.Graphics.OpenGL4.SizedInternalFormat.Rgba8, OpenTK.Graphics.OpenGL4.PixelFormat.Red, res);
+        return Texture2D.Create(totalWidth, totalHeight, OpenTK.Graphics.OpenGL.SizedInternalFormat.Rgba8, OpenTK.Graphics.OpenGL.PixelFormat.Red, res);
     }
 }

@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
 namespace SlopperEngine.Graphics.GPUResources;
@@ -30,12 +30,12 @@ public class BufferObject : GPUResource
     /// <param name="type">The type of buffer object.</param>
     /// <param name="data">The data to store.</param>
     /// <param name="usage">Optionally, the usage hint.</param>
-    public static BufferObject Create<T>(BufferTarget type, Span<T> data, BufferUsageHint usage = BufferUsageHint.DynamicDraw) where T : struct
+    public static BufferObject Create<T>(BufferTarget type, Span<T> data, BufferUsage usage = BufferUsage.DynamicDraw) where T : unmanaged
     {
         int size = Unsafe.SizeOf<T>()*data.Length;
         var res = new BufferObject(size, type);
         if(!data.IsEmpty) //why not just let you create an empty ass buffer. why not
-            GL.BufferData(type, size, ref data[0], usage);
+            GL.BufferData(type, size, data, usage);
         return res;
     }
 
@@ -45,10 +45,12 @@ public class BufferObject : GPUResource
     /// <param name="type">The type of the buffer object.</param>
     /// <param name="size">The size of the buffer in bytes.</param>
     /// <param name="usage">Optionally, the usage hint.</param>
-    public static BufferObject Create(BufferTarget type, int size, BufferUsageHint usage = BufferUsageHint.DynamicDraw) 
+    public static BufferObject Create(BufferTarget type, int size, BufferUsage usage = BufferUsage.DynamicDraw) 
     {
         var res = new BufferObject(size, type);
+#pragma warning disable CS9193 // Argument should be a variable because it is passed to a 'ref readonly' parameter
         GL.BufferData(type, size, 0, usage);
+#pragma warning restore CS9193 // Argument should be a variable because it is passed to a 'ref readonly' parameter
         return res;
     }
 
@@ -66,7 +68,7 @@ public class BufferObject : GPUResource
     /// <param name="index"></param>
     public void Bind(int index)
     {
-        GL.BindBufferBase((BufferRangeTarget)BufferType, index, Handle);
+        GL.BindBufferBase(BufferType, (uint)index, Handle);
     }
 
     /// <summary>
@@ -75,7 +77,7 @@ public class BufferObject : GPUResource
     /// <typeparam name="T">The type of data to write.</typeparam>
     /// <param name="data">The data to write.</param>
     /// <param name="index">The byte offset to write at.</param>
-    public void SetData<T>(Span<T> data, int index) where T : struct
+    public void SetData<T>(Span<T> data, int index) where T : unmanaged
     {
         if(data.Length < 1) return;
         Use();

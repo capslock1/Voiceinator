@@ -1,5 +1,5 @@
 using OpenTK.Windowing.Desktop;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Graphics;
 using SlopperEngine.Graphics.GPUResources;
 using SlopperEngine.Graphics.GPUResources.Textures;

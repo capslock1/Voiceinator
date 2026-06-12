@@ -6,6 +6,9 @@ using SlopperEngine.SceneObjects;
 using SlopperEngine.Rendering;
 using SlopperEngine.Core.SceneComponents;
 using SlopperEngine.UI.Base;
+using OpenTK.Windowing.GraphicsLibraryFramework;
+using Windo = SlopperEngine.Windowing.Window;
+using OpenTK.Windowing.Desktop;
 
 public class Program : ISlopModEvents
 {
@@ -16,6 +19,7 @@ public class Program : ISlopModEvents
 
 	public static void OnModLoad()
 	{
+
 		MainContext.MultithreadedFrameUpdate = false;
 
 		Scene mainScene = Scene.CreateEmpty();
@@ -27,7 +31,10 @@ public class Program : ISlopModEvents
 		mainScene.Renderers.Add(rend);
 		mainScene.Components.Add(new UpdateHandler());
 
-		Window w = Window.Create(new(new(500, 375), Title: "Voiceinator", TransparentFrameBuffer:true));
+		GLFWProvider.EnsureInitialized();
+		GLFW.WindowHint(WindowHintBool.Floating, true);
+		try{GLFW.WindowHint(WindowHintBool.MousePassthrough, true);}catch{System.Console.WriteLine("glfw version too low ):");throw;}
+		Windo w = Windo.Create(new(new(500, 375), Title: "Voiceinator", TransparentFrameBuffer:true, Border: OpenTK.Windowing.Common.WindowBorder.Hidden));
 		w.CenterWindow();
 		w.Scene = mainScene;
 		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
@@ -36,9 +43,9 @@ public class Program : ISlopModEvents
 			// just nuke the whole program if main gets closed to be honest
 			for(int i = Scene.ActiveScenes.Count-1; i >= 0; i--)
 				Scene.ActiveScenes[i].Destroy();
-			for(int i = Window.AllWindows.Count-1; i >= 0; i--)
-				if(Window.AllWindows[i] != w)
-					Window.AllWindows[i].Close();
+			for(int i = Windo.AllWindows.Count-1; i >= 0; i--)
+				if(Windo.AllWindows[i] != w)
+					Windo.AllWindows[i].Close();
 		};
 
 		UIElement container = new();

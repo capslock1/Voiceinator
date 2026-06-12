@@ -1,4 +1,4 @@
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics.GPUResources.Textures;
 
@@ -35,7 +35,7 @@ public class Texture2D : Texture
         res.HorizontalWrap = wrapMode;
         res.VerticalWrap = wrapMode;
 
-        GL.TexImage2D(TextureTarget.Texture2D, 0, (PixelInternalFormat)internalFormat, width, height, 0, sentFormat, PixelType.UnsignedByte, data);
+        GL.TexImage2D(TextureTarget.Texture2D, 0, (InternalFormat)internalFormat, width, height, 0, sentFormat, PixelType.UnsignedByte, data!);
         return res;
     }
 

@@ -245,6 +245,11 @@ public class UIElement : SceneObject
         var globalScissorMax = Vector2.Lerp(LastGlobalShape.Min, LastGlobalShape.Max, scissor.Max);
         globalScissorMin = Vector2.ComponentMax(globalScissorMin, parentScissorRegion.Min);
         globalScissorMax = Vector2.ComponentMin(globalScissorMax, parentScissorRegion.Max);
+        if(float.IsNaN(globalScissorMin.X) || float.IsNaN(globalScissorMin.Y) || float.IsNaN(globalScissorMax.X) || float.IsNaN(globalScissorMax.Y))
+        {
+            globalScissorMin = parentScissorRegion.Min;
+            globalScissorMax = parentScissorRegion.Max;
+        }
         bool validScissor = globalScissorMax.X > globalScissorMin.X && globalScissorMax.Y > globalScissorMin.Y;
         LastGlobalScissor = validScissor ? new(globalScissorMin, globalScissorMax) : new(globalScissorMin, globalScissorMin);
 

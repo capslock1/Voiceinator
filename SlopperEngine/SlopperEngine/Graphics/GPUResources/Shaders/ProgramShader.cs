@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
 namespace SlopperEngine.Graphics.GPUResources.Shaders;
@@ -44,11 +44,11 @@ public abstract class ProgramShader : GPUResource
     /// <returns>A list of uniforms. Uniforms with location -1 are removed.</returns>
     public List<UniformDescription> GetSettableUniforms()
     {
-        GL.GetProgram(Handle, GetProgramParameterName.ActiveUniforms, out int uniformCount);
+        GL.GetProgrami(Handle, ProgramProperty.ActiveUniforms, out int uniformCount);
         List<UniformDescription> res = new();
         for(int i = 0; i < uniformCount; i++)
         {
-            GL.GetActiveUniform(Handle, i, 256, out _, out int size, out ActiveUniformType type, out string name);
+            GL.GetActiveUniform(Handle, (uint)i, 256, out _, out int size, out UniformType type, out string name);
             int loc = GetUniformLocation(name);
             if(loc > -1)
                 res.Add(new(type, size, name, loc));
@@ -64,68 +64,68 @@ public abstract class ProgramShader : GPUResource
     }
     public void SetUniform(int location, float value) {
         AddToSetUniformQueue( ()=>{
-            GL.Uniform1(location, value);
+            GL.Uniform1f(location, value);
         });
     }
     public void SetUniform(int location, Vector2 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.Uniform2(location, value);
+            GL.Uniform2f(location, value.X, value.Y);
         });
     }
     public void SetUniform(int location, Vector3 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.Uniform3(location, value);
+            GL.Uniform3f(location, value.X, value.Y, value.Z);
         });
     }
     public void SetUniform(int location, Vector4 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.Uniform4(location, value);
+            GL.Uniform4f(location, value.X, value.Y, value.Z, value.W);
         });
     }
     public void SetUniform(int location, int value) {
         AddToSetUniformQueue( ()=>{
-            GL.Uniform1(location, value);
+            GL.Uniform1i(location, value);
         });
     } 
     public void SetUniform(int location, Vector2i value) {
         AddToSetUniformQueue( ()=>{
-            GL.Uniform2(location, value);
+            GL.Uniform2i(location, 1, ref value);
         });
     }
-    public void SetUniform(int Location, Vector3i Value) {
+    public void SetUniform(int Location, Vector3i value) {
         AddToSetUniformQueue( ()=>{
-            GL.Uniform3(Location, Value);
+            GL.Uniform3i(Location, value.X, value.Y, value.Z);
         });
     }
     public void SetUniform(int location, Vector4i value) {
         AddToSetUniformQueue( ()=>{
-            GL.Uniform4(location, value);
+            GL.Uniform4i(location, value.X, value.Y, value.Z, value.W);
         });
     }
     public void SetUniform(int location, Matrix2 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.UniformMatrix2(location, true, ref value);
+            GL.UniformMatrix2f(location, 1, true, ref value);
         });
     }
     public void SetUniform(int location, Matrix3 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.UniformMatrix3(location, true, ref value);
+            GL.UniformMatrix3f(location, 1, true, ref value);
         });
     }
     public void SetUniform(int location, Matrix4 value) { 
         AddToSetUniformQueue( ()=>{
-            GL.UniformMatrix4(location, true, ref value);
+            GL.UniformMatrix4f(location, 1, true, ref value);
         });
     }
     public void SetUniformBuffer(string name, int index)
     {
-        int location = GL.GetUniformBlockIndex(Handle, name);
+        uint location = GL.GetUniformBlockIndex(Handle, name);
         if(location < 0) 
         {
             Console.WriteLine($"Attempted to set uniform buffer {name}, but shader with handle {Handle} did not have a binding for this");
             return;
         }
-        GL.UniformBlockBinding(Handle, location, index);
+        GL.UniformBlockBinding(Handle, location, (uint)index);
     }
 
     protected override ResourceData GetResourceData() => new ShaderResourceData(){handle = this.Handle};

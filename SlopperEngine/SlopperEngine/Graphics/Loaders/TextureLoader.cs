@@ -1,5 +1,5 @@
 using System.IO;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Core;
 using SlopperEngine.Core.Collections;
 using SlopperEngine.Graphics.GPUResources;

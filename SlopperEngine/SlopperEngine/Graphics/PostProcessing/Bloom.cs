@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Core;
 using SlopperEngine.Graphics.GPUResources.Shaders;
@@ -102,7 +102,7 @@ public class Bloom : IDisposable
         if(computeUnits.Y * 16 <= destination.Height) computeUnits.Y++;
 
         _downscale.Dispatch(computeUnits.X, computeUnits.Y, 1);
-        GL.MemoryBarrier(MemoryBarrierFlags.ShaderImageAccessBarrierBit);
+        GL.MemoryBarrier(MemoryBarrierMask.ShaderImageAccessBarrierBit);
 
         source.MinificationFilter = ogMinFilter;
         source.MagnificationFilter = ogMaxFilter;
@@ -134,7 +134,7 @@ public class Bloom : IDisposable
         if(computeUnits.Y * 16 <= destination.Height) computeUnits.Y++;
 
         _upscale.Dispatch(computeUnits.X, computeUnits.Y, 1);
-        GL.MemoryBarrier(MemoryBarrierFlags.ShaderImageAccessBarrierBit);
+        GL.MemoryBarrier(MemoryBarrierMask.ShaderImageAccessBarrierBit);
 
         source.MinificationFilter = ogMinFilter;
         source.MagnificationFilter = ogMaxFilter;

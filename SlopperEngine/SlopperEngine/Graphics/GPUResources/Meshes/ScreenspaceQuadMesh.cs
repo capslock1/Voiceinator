@@ -1,6 +1,6 @@
 using System;
 using System.CodeDom.Compiler;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Graphics.ShadingLanguage;
 
@@ -20,7 +20,7 @@ public sealed class ScreenspaceQuadMesh : Mesh
     public ScreenspaceQuadMesh(Box2 shape)
     {
         SetPointValues(shape);
-        _arrayBuffer = BufferObject.Create(BufferTarget.ArrayBuffer, _pointValues.AsSpan(), BufferUsageHint.StaticDraw);
+        _arrayBuffer = BufferObject.Create(BufferTarget.ArrayBuffer, _pointValues.AsSpan(), BufferUsage.StaticDraw);
 
         GL.VertexAttribPointer(0, 4, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
         GL.EnableVertexAttribArray(0);

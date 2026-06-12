@@ -1,5 +1,5 @@
 using System;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics.GPUResources.Shaders;
 
@@ -24,7 +24,7 @@ public class ComputeShader : ProgramShader
         GL.ShaderSource(sHandle, computeCode);
 
         GL.CompileShader(sHandle);
-        GL.GetShader(sHandle, ShaderParameter.CompileStatus, out int success);
+        GL.GetShaderi(sHandle, ShaderParameterName.CompileStatus, out int success);
         if (success == 0)
         {
             string infoLog = GL.GetShaderInfoLog(sHandle);
@@ -38,7 +38,7 @@ public class ComputeShader : ProgramShader
         GL.AttachShader(handle, sHandle);
         GL.LinkProgram(handle);
 
-        GL.GetProgram(handle, GetProgramParameterName.LinkStatus, out success);
+        GL.GetProgrami(handle, ProgramProperty.LinkStatus, out success);
         if (success == 0)
         {
             string infoLog = GL.GetProgramInfoLog(handle);
@@ -64,7 +64,7 @@ public class ComputeShader : ProgramShader
         if(groupsX < 1 || groupsY < 1 || groupsZ < 1)
             throw new Exception("Attempted to dispatch a compute shader with 0 or less groups");
         Use();
-        GL.DispatchCompute(groupsX, groupsY, groupsZ);
+        GL.DispatchCompute((uint)groupsX, (uint)groupsY, (uint)groupsZ);
     }
 
     protected override IGPUResourceOrigin GetOrigin() => new NoOrigin();

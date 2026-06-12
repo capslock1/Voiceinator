@@ -13,8 +13,8 @@ public class VolumeDisplay : UIElement
 
 	public VolumeDisplay()
 	{
-		background = new(new(0,0,1,1), Color4.DarkBlue);
-		foreground = new(new(0,0,1,1), Color4.LightBlue);
+		background = new(new(0,0,1,1), Color4.Darkblue);
+		foreground = new(new(0,0,1,1), Color4.Lightblue);
 	}
 
 	[OnFrameUpdate]

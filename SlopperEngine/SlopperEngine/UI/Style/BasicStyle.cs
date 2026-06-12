@@ -11,32 +11,32 @@ public record class BasicStyle
     /// <summary>
     /// Stronger version of the background color (darkest assuming dark mode).
     /// </summary>
-    public readonly Color4 BackgroundStrong;
+    public readonly Color4<Rgba> BackgroundStrong;
 
     /// <summary>
     /// Weaker version of the background color.
     /// </summary>
-    public readonly Color4 BackgroundWeak;
+    public readonly Color4<Rgba> BackgroundWeak;
 
     /// <summary>
     /// Weaker version of the foreground color.
     /// </summary>
-    public readonly Color4 ForegroundWeak;
+    public readonly Color4<Rgba> ForegroundWeak;
 
     /// <summary>
     /// Stronger version of the foreground color (brightest assuming dark mode). 
     /// </summary>
-    public readonly Color4 ForegroundStrong;
+    public readonly Color4<Rgba> ForegroundStrong;
 
     /// <summary>
     /// The brightest color in the style.
     /// </summary>
-    public readonly Color4 Tint;
+    public readonly Color4<Rgba> Tint;
 
     /// <summary>
     /// A color for marking selected elements (like text).
     /// </summary>
-    public readonly Color4 Highlight;
+    public readonly Color4<Rgba> Highlight;
 
     /// <summary>
     /// The font for the style.
@@ -68,7 +68,7 @@ public record class BasicStyle
     /// <summary>
     /// Creates a style using ALL the colors.
     /// </summary>
-    public BasicStyle(Color4 backgroundStrong, Color4 backgroundWeak, Color4 foregroundWeak, Color4 foregroundStrong, Color4 tint, Color4 highlight, RasterFont font, int fontScale)
+    public BasicStyle(Color4<Rgba> backgroundStrong, Color4<Rgba> backgroundWeak, Color4<Rgba> foregroundWeak, Color4<Rgba> foregroundStrong, Color4<Rgba> tint, Color4<Rgba> highlight, RasterFont font, int fontScale)
     {
         BackgroundWeak = backgroundWeak;
         BackgroundStrong = backgroundStrong;

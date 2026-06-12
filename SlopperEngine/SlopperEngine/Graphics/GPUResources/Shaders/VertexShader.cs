@@ -1,5 +1,5 @@
 using System;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics.GPUResources.Shaders;
 
@@ -23,7 +23,7 @@ public class VertexShader : Shader
         GL.ShaderSource(handle, vertCode);
 
         GL.CompileShader(handle);
-        GL.GetShader(handle, ShaderParameter.CompileStatus, out int success);
+        GL.GetShaderi(handle, ShaderParameterName.CompileStatus, out int success);
         if (success == 0)
         {
             string infoLog = GL.GetShaderInfoLog(handle);

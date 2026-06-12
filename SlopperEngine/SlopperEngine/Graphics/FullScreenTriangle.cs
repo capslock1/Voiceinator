@@ -1,4 +1,4 @@
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Graphics.GPUResources.Meshes;
 using SlopperEngine.Graphics.GPUResources.Textures;
 using SlopperEngine.Graphics.GPUResources.Shaders;
@@ -30,7 +30,7 @@ public unsafe class FullScreenTriangle
             -1,-1, 0, 0,
              3,-1, 2, 0};
 
-        GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.StaticDraw);
+        GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsage.StaticDraw);
 
         GL.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
         GL.EnableVertexAttribArray(0);
@@ -63,8 +63,7 @@ uniform sampler2D mainTexture;
 
 void main()
 {
-    vec3 res = texture(mainTexture, uvCoords).xyz;
-    FragColor = vec4(res,1.0);
+    FragColor = texture(mainTexture, uvCoords);
 }");
 
         _shader = DrawShader.Create(vert, frag);

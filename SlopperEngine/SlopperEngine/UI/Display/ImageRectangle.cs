@@ -29,7 +29,7 @@ public sealed class ImageRectangle : DisplayElement
     /// <summary>
     /// The color to multiply the element by.
     /// </summary>
-    public Color4 Color
+    public Color4<Rgba> Color
     {
         set
         {
@@ -38,7 +38,7 @@ public sealed class ImageRectangle : DisplayElement
         }
         get => _color;
     }
-    Color4 _color = Color4.White;
+    Color4<Rgba> _color = Color4.White;
 
     static SlopperShader? _shader;
     static int _matTextureIndex = -1;
@@ -49,7 +49,7 @@ public sealed class ImageRectangle : DisplayElement
     public ImageRectangle(Box2 shape) : this(shape, null) { }
     public ImageRectangle(Box2 shape, Texture? texture) : this(shape, texture, Color4.White) { }
 #pragma warning disable CS8618
-    public ImageRectangle(Box2 shape, Texture? texture, Color4 color) : base(shape)
+    public ImageRectangle(Box2 shape, Texture? texture, Color4<Rgba> color) : base(shape)
 #pragma warning restore CS8618
     {
         Init();
@@ -82,7 +82,7 @@ public sealed class ImageRectangle : DisplayElement
 
     protected override Material? GetMaterial()
     {
-        if (_color.A <= 0) return null;
+        if (_color.W <= 0) return null;
         return _material ?? Material.MissingMaterial;
     }
 }

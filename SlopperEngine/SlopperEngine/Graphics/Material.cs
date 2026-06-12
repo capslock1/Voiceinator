@@ -1,4 +1,4 @@
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Graphics.GPUResources.Meshes;
 using SlopperEngine.Graphics.GPUResources.Textures;
@@ -77,7 +77,7 @@ public class Material
     /// </summary>
     /// <param name="type">The type of the uniform to look for.</param>
     /// <returns>The indices of the uniforms in the array that match the type.</returns>
-    public List<int> GetUniformIndicesFromType(ActiveUniformType type)
+    public List<int> GetUniformIndicesFromType(UniformType type)
     {
         List<int> res = new();
         for(int i = 0; i<Uniforms.Length; i++)
@@ -99,7 +99,7 @@ public class Material
         ProgramShader shader = Shader.GetDrawShader(info, renderer);
         shader.Use();
         int texcount = 0;
-        int imgcount = 0;
+        // int imgcount = 0;
         foreach(var u in Uniforms)
         {
             bool n = u.Value == null;
@@ -110,35 +110,35 @@ public class Material
                 Console.WriteLine($"im so sorry but i did not implement {u.Type}");
                 break;
 
-                case ActiveUniformType.UnsignedInt: shader.SetUniform(u.Location, n?0:(uint)u.Value!); break;
+                case UniformType.UnsignedInt: shader.SetUniform(u.Location, n?0:(uint)u.Value!); break;
 
-                case ActiveUniformType.Int: shader.SetUniform(u.Location, n?default:(int)u.Value!); break;
-                case ActiveUniformType.IntVec2: shader.SetUniform(u.Location, n?default:(Vector2i)u.Value!); break;
-                case ActiveUniformType.IntVec3: shader.SetUniform(u.Location, n?default:(Vector3i)u.Value!); break;
-                case ActiveUniformType.IntVec4: shader.SetUniform(u.Location, n?default:(Vector4i)u.Value!); break;
+                case UniformType.Int: shader.SetUniform(u.Location, n?default:(int)u.Value!); break;
+                case UniformType.IntVec2: shader.SetUniform(u.Location, n?default:(Vector2i)u.Value!); break;
+                case UniformType.IntVec3: shader.SetUniform(u.Location, n?default:(Vector3i)u.Value!); break;
+                case UniformType.IntVec4: shader.SetUniform(u.Location, n?default:(Vector4i)u.Value!); break;
                 
-                case ActiveUniformType.Float: shader.SetUniform(u.Location, n?default:(float)u.Value!); break;
-                case ActiveUniformType.FloatVec2: shader.SetUniform(u.Location, n?default:(Vector2)u.Value!); break;
-                case ActiveUniformType.FloatVec3: shader.SetUniform(u.Location, n?default:(Vector3)u.Value!); break;
-                case ActiveUniformType.FloatVec4: shader.SetUniform(u.Location, n?default:(Vector4)u.Value!); break;
+                case UniformType.Float: shader.SetUniform(u.Location, n?default:(float)u.Value!); break;
+                case UniformType.FloatVec2: shader.SetUniform(u.Location, n?default:(Vector2)u.Value!); break;
+                case UniformType.FloatVec3: shader.SetUniform(u.Location, n?default:(Vector3)u.Value!); break;
+                case UniformType.FloatVec4: shader.SetUniform(u.Location, n?default:(Vector4)u.Value!); break;
                 
-                case ActiveUniformType.FloatMat2: shader.SetUniform(u.Location, n?default:(Matrix2)u.Value!); break;
-                case ActiveUniformType.FloatMat3: shader.SetUniform(u.Location, n?default:(Matrix3)u.Value!); break;
-                case ActiveUniformType.FloatMat4: shader.SetUniform(u.Location, n?default:(Matrix4)u.Value!); break;
+                case UniformType.FloatMat2: shader.SetUniform(u.Location, n?default:(Matrix2)u.Value!); break;
+                case UniformType.FloatMat3: shader.SetUniform(u.Location, n?default:(Matrix3)u.Value!); break;
+                case UniformType.FloatMat4: shader.SetUniform(u.Location, n?default:(Matrix4)u.Value!); break;
 
-                case ActiveUniformType.Sampler2D:
+                case UniformType.Sampler2D:
                 shader.SetUniform(u.Location, texcount);
-                if(n)DefaultTextures.Error.Use(TextureUnit.Texture0+texcount);
-                ((Texture2D)u.Value!)?.Use(TextureUnit.Texture0 + texcount);
+                if(n)DefaultTextures.Error.Use((TextureUnit)((int)TextureUnit.Texture0+texcount));
+                ((Texture2D)u.Value!)?.Use((TextureUnit)((int)TextureUnit.Texture0 + texcount));
                 texcount++;
                 break;
 
-                case ActiveUniformType.Image2D:
-                shader.SetUniform(u.Location, imgcount);
-                if(n) DefaultTextures.Error.UseAsImage(imgcount);
-                ((Texture2D)u.Value!)?.UseAsImage(imgcount);
-                imgcount++;
-                break;
+                // case UniformType.Image2D:
+                // shader.SetUniform(u.Location, imgcount);
+                // if(n) DefaultTextures.Error.UseAsImage(imgcount);
+                // ((Texture2D)u.Value!)?.UseAsImage(imgcount);
+                // imgcount++;
+                // break;
             }
             }catch
             {

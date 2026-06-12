@@ -1,5 +1,5 @@
 using OpenTK.Windowing.Desktop;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using System.Runtime.InteropServices;
 using OpenTK.Windowing.Common;
 using SlopperEngine.SceneObjects;
@@ -131,7 +131,7 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
         for (int i = 0; i < alive.Length; i++)
         {
             const string Message = "SlopperEngine Scene render";
-            GL.PushDebugGroup(DebugSourceExternal.DebugSourceApplication, i, Message.Length, Message);
+            GL.PushDebugGroup(DebugSource.DebugSourceApplication, 67, Message.Length, Message);
             try
             {
                 alive[i].Render(time);
@@ -150,43 +150,9 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
 
     protected override void OnLoad()
     {
-        GL.Enable(EnableCap.DebugOutput);
-        GL.DebugMessageCallback(DebugMessageDelegate, IntPtr.Zero);
         base.OnLoad();
         if(ThrowIfSevereGLError)
             GL.Enable(EnableCap.DebugOutputSynchronous); //lower performance but better debugging.
-    }
-
-    private static DebugProc? DebugMessageDelegate = OnDebugMessage;
-    private static void OnDebugMessage(
-        DebugSource source,
-        DebugType type,
-        int id,
-        DebugSeverity severity,
-        int length,
-        IntPtr pMessage,
-        IntPtr pUserParam)
-    {
-        if(type == DebugType.DebugTypeOther)
-        return;
-
-        if ((type == DebugType.DebugTypePushGroup || type == DebugType.DebugTypePopGroup) && source == DebugSource.DebugSourceApplication)
-            return;
-
-        string message = Marshal.PtrToStringAnsi(pMessage, length);
-
-        Console.WriteLine(
-@$"Debug message from OpenGL: {severity} 
-source: {source} 
-type: {type} 
-id: {id} 
-{message}");
-
-        //this turns off the engine - id rather keep going with an error if possible (perhaps debug it)?
-        if (type == DebugType.DebugTypeError && ThrowIfSevereGLError)
-        {
-            throw new Exception(message);
-        }
     }
 
     byte ISerializableFromKey<byte>.Serialize() => 0;

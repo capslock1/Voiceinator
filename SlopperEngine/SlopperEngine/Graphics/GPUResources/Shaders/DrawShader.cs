@@ -1,5 +1,5 @@
 using System;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics.GPUResources.Shaders;
 
@@ -28,7 +28,7 @@ public class DrawShader : ProgramShader
 
         GL.LinkProgram(handle);
 
-        GL.GetProgram(handle, GetProgramParameterName.LinkStatus, out int success);
+        GL.GetProgrami(handle, ProgramProperty.LinkStatus, out int success);
         if (success == 0)
         {
             string infoLog = GL.GetProgramInfoLog(handle);

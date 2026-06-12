@@ -1,6 +1,6 @@
 using System;
 using System.CodeDom.Compiler;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Graphics.ShadingLanguage;
 
 namespace SlopperEngine.Graphics.GPUResources.Meshes;
@@ -25,8 +25,8 @@ public sealed class OBJMesh : Mesh
         _indices = indices;
         _indexCount = indices.Length;
 
-        _arrayBuffer = BufferObject.Create(BufferTarget.ArrayBuffer, vertices.AsSpan(), BufferUsageHint.StaticDraw);
-        _elementBuffer = BufferObject.Create(BufferTarget.ElementArrayBuffer, indices.AsSpan(), BufferUsageHint.StaticDraw);
+        _arrayBuffer = BufferObject.Create(BufferTarget.ArrayBuffer, vertices.AsSpan(), BufferUsage.StaticDraw);
+        _elementBuffer = BufferObject.Create(BufferTarget.ElementArrayBuffer, indices.AsSpan(), BufferUsage.StaticDraw);
 
         GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 8 * sizeof(float), 0);
         GL.EnableVertexAttribArray(0);

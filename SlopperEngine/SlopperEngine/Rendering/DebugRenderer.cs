@@ -1,5 +1,5 @@
 using System.CodeDom.Compiler;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Graphics.PostProcessing;
 using SlopperEngine.Graphics.ShadingLanguage;

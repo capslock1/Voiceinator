@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SlopperEngine.Core;
 using SlopperEngine.Graphics.GPUResources.Textures;
@@ -91,7 +91,7 @@ public class RGBA8Texture
     /// <param name="position">The pixel to change.</param>
     /// <param name="color">The color to set the color as.</param>
     /// <returns>Whether or not the pixel was in bounds (and could be written).</returns>
-    public bool TrySetPixel(Vector2i position, Color4 color)
+    public bool TrySetPixel(Vector2i position, Color4<Rgba> color)
     {
         if ((uint)position.X > Width) return false;
         if ((uint)position.Y > Height) return false;
@@ -119,7 +119,7 @@ public class RGBA8Texture
     /// <param name="position">The pixel to read.</param>
     /// <param name="color">The color at the point.</param>
     /// <returns>Whether or not the pixel was in bounds (and could be read).</returns>
-    public bool TryGetPixel(Vector2i position, out Color4 color)
+    public bool TryGetPixel(Vector2i position, out Color4<Rgba> color)
     {
         color = default;
 

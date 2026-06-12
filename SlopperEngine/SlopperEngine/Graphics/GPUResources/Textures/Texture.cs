@@ -1,5 +1,5 @@
 using System;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 
 namespace SlopperEngine.Graphics.GPUResources.Textures;
 
@@ -24,7 +24,7 @@ public abstract class Texture : GPUResource
         {
             if(value == _currentMagFilter) return;
             UseAt64();
-            GL.TexParameter(GetTarget(), TextureParameterName.TextureMagFilter, (int)value);
+            GL.TexParameteri(GetTarget(), TextureParameterName.TextureMagFilter, (int)value);
             _currentMagFilter = value;
         }
     }
@@ -39,7 +39,7 @@ public abstract class Texture : GPUResource
         {
             if(value == _currentMinFilter) return;
             UseAt64();
-            GL.TexParameter(GetTarget(), TextureParameterName.TextureMinFilter, (int)value);
+            GL.TexParameteri(GetTarget(), TextureParameterName.TextureMinFilter, (int)value);
             _currentMinFilter = value;
         }
     }
@@ -54,7 +54,7 @@ public abstract class Texture : GPUResource
         {
             if(value == _currentHorizontalWrap) return;
             UseAt64();
-            GL.TexParameter(GetTarget(), TextureParameterName.TextureWrapS, (int)value);
+            GL.TexParameteri(GetTarget(), TextureParameterName.TextureWrapS, (int)value);
             _currentHorizontalWrap = value;
         }
     }
@@ -68,7 +68,7 @@ public abstract class Texture : GPUResource
         {
             if(value == _currentVerticalWrap) return;
             UseAt64();
-            GL.TexParameter(GetTarget(), TextureParameterName.TextureWrapT, (int)value);
+            GL.TexParameteri(GetTarget(), TextureParameterName.TextureWrapT, (int)value);
             _currentVerticalWrap = value;
         }
     }
@@ -82,7 +82,7 @@ public abstract class Texture : GPUResource
         {
             if(value == _currentDepthWrap) return;
             UseAt64();
-            GL.TexParameter(GetTarget(), TextureParameterName.TextureWrapR, (int)value);
+            GL.TexParameteri(GetTarget(), TextureParameterName.TextureWrapR, (int)value);
             _currentDepthWrap = value;
         }
     }
@@ -137,7 +137,7 @@ public abstract class Texture : GPUResource
             throw new Exception("Whoah there! lets not try something funny with image units. max accepted is 7... sowwzy,,,");
         if(_boundImages[unit] == this) return;
 
-        GL.BindImageTexture(unit, Handle, 0, false, 0, TextureAccess.ReadWrite, InternalFormat);
+        GL.BindImageTexture((uint)unit, Handle, 0, false, 0, BufferAccess.ReadWrite, (InternalFormat)InternalFormat);
         _boundImages[unit] = this;
     }
 

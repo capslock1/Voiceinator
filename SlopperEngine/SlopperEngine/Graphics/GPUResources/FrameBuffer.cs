@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using SlopperEngine.Graphics.GPUResources.Textures;
 
 namespace SlopperEngine.Graphics.GPUResources;
@@ -37,13 +37,13 @@ public class FrameBuffer : GPUResource
 
         RBO = GL.GenRenderbuffer();
         GL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, RBO);
-        GL.RenderbufferStorage(RenderbufferTarget.Renderbuffer, RenderbufferStorage.Depth24Stencil8, width, height);
+        GL.RenderbufferStorage(RenderbufferTarget.Renderbuffer, InternalFormat.Depth24Stencil8, width, height);
         GL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, 0);
 
         GL.FramebufferRenderbuffer(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthStencilAttachment, RenderbufferTarget.Renderbuffer, RBO);
 
         var error = GL.CheckFramebufferStatus(FramebufferTarget.Framebuffer);
-        if(error != FramebufferErrorCode.FramebufferComplete)
+        if(error != FramebufferStatus.FramebufferComplete)
             Console.WriteLine("WHOOPS! frame buffer did NOT complete: "+error);
     }
 
