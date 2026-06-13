@@ -6,7 +6,7 @@ namespace Voiceinator;
 /// <summary>
 /// all stolen from PInvoke.net
 /// </summary>
-public static class SimulatedKeyboard
+public static class SimulatedInput
 {
 	public static void SendString(string s)
 	{
@@ -27,6 +27,17 @@ public static class SimulatedKeyboard
 		}
         SendInput((uint)Inputs.Length, Inputs, INPUT.Size);
 	}
+
+    public static void MoveMouse(int dx, int dy)
+    {
+        INPUT[] inputs = new INPUT[1];
+        ref var input = ref inputs[0];
+        input.type = 0; // 0 = mouse input
+        input.U.mi.dx = dx;
+        input.U.mi.dy = dy;
+        input.U.mi.dwFlags = MOUSEEVENTF.MOVE;
+        SendInput(1, inputs, INPUT.Size);
+    }
 
     /// <summary>
     /// Declaration of external SendInput method

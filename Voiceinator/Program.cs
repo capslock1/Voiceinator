@@ -21,6 +21,7 @@ public class Program : ISlopModEvents
 	{
 
 		MainContext.MultithreadedFrameUpdate = false;
+		MainContext.Instance.UpdateFrequency = 120;
 
 		Scene mainScene = Scene.CreateEmpty();
 		UIRenderer rend = new()
