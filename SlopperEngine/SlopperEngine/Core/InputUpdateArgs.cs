@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core.Collections;
@@ -20,6 +21,10 @@ public class InputUpdateArgs
     /// </summary>
     public readonly MouseState MouseState;
     /// <summary>
+    /// The state of the gamepad when the input udpatnioejaoijfi
+    /// </summary>
+    public readonly IReadOnlyList<JoystickState> GamepadState;
+    /// <summary>
     /// The text input events that were received.
     /// </summary>
     public ReadOnlySpan<TextInputEvent> TextInputEvents => _textInputEvents;
@@ -30,10 +35,11 @@ public class InputUpdateArgs
 
     readonly SpanList<TextInputEvent>.ReadOnlySpanList _textInputEvents;
 
-    public InputUpdateArgs(KeyboardState keyboard, MouseState mouse, SpanList<TextInputEvent>.ReadOnlySpanList textInputEvents, Vector2 normalizedMousePosition)
+    public InputUpdateArgs(KeyboardState keyboard, MouseState mouse,  IReadOnlyList<JoystickState> gamepad, SpanList<TextInputEvent>.ReadOnlySpanList textInputEvents, Vector2 normalizedMousePosition)
     {
         KeyboardState = keyboard;
         MouseState = mouse;
+        GamepadState = gamepad;
         _textInputEvents = textInputEvents;
         NormalizedMousePosition = normalizedMousePosition;
     }

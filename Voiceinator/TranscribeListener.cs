@@ -1,3 +1,4 @@
+using System.Linq;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
@@ -8,7 +9,7 @@ namespace Voiceinator;
 
 public class TranscribeListener : UIElement
 {
-	public Keys KeyToListen = Keys.L;
+	public int ControllerButtonListenIndex;
 
 	TextBox box;
 
@@ -35,13 +36,15 @@ public class TranscribeListener : UIElement
 			box.TextColor = Color4.Yellow;
 		else box.TextColor = Color4.Limegreen;
 
-		if(args.KeyboardState.IsKeyPressed(KeyToListen) && args.KeyboardState.IsKeyDown(Keys.LeftControl))
+		var gamepad = args.GamepadState.First(a => a is not null);
+
+		if(gamepad.IsButtonPressed(ControllerButtonListenIndex))
 		{
 			System.Console.WriteLine("start listen");
 			RTTranscriber.StartTranscribing();
 		}
 
-		if(RTTranscriber.Recording && args.KeyboardState.IsKeyReleased(KeyToListen))
+		if(RTTranscriber.Recording && gamepad.IsButtonReleased(ControllerButtonListenIndex))
 		{
 			System.Console.WriteLine("end listen");
 			RTTranscriber.StopTranscription();

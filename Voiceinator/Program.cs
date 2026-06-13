@@ -27,14 +27,14 @@ public class Program : ISlopModEvents
 		{
 			ClearColor = default,
 		};
-		rend.Resize(new(500, 375));
+		rend.Resize(new(512, 512));
 		mainScene.Renderers.Add(rend);
 		mainScene.Components.Add(new UpdateHandler());
 
 		GLFWProvider.EnsureInitialized();
 		GLFW.WindowHint(WindowHintBool.Floating, true);
 		try{GLFW.WindowHint(WindowHintBool.MousePassthrough, true);}catch{System.Console.WriteLine("glfw version too low ):");throw;}
-		Windo w = Windo.Create(new(new(500, 375), Title: "Voiceinator", TransparentFrameBuffer:true, Border: OpenTK.Windowing.Common.WindowBorder.Hidden));
+		Windo w = Windo.Create(new(new(512, 512), Title: "Voiceinator", TransparentFrameBuffer:true, Border: OpenTK.Windowing.Common.WindowBorder.Hidden));
 		w.CenterWindow();
 		w.Scene = mainScene;
 		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
@@ -56,5 +56,7 @@ public class Program : ISlopModEvents
 		};
 		container.UIChildren.Add(listener);
 		container.UIChildren.Add(new VolumeDisplay{LocalShape = new(0,0,0.05f, 1)});
+
+		container.UIChildren.Add(new ControllerListener());
 	}
 }

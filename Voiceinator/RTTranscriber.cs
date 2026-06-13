@@ -84,6 +84,11 @@ public static class RTTranscriber
 				var transcription = await Transcriber.TranscribeAsync(buffer.mem);
 				TranscriptionFinished?.Invoke(transcription.Text);
 			}
+			catch(Exception e)
+			{
+				System.Console.WriteLine("error trying to process backbuffer");
+				System.Console.WriteLine(e);
+			}
 			finally{processings--;}
 		}
 	}

@@ -93,7 +93,7 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
                 Vector2 mousePosNorm = win.MouseState.Position;
                 mousePosNorm /= win.ClientSize;
                 mousePosNorm.Y = 1 - mousePosNorm.Y;
-                win.Scene.InputUpdate(new(win.KeyboardState, win.MouseState, win.GetTextInputs(), mousePosNorm));
+                win.Scene.InputUpdate(new(win.KeyboardState, win.MouseState, win.JoystickStates, win.GetTextInputs(), mousePosNorm));
             }
             win.ClearTextInputs();
             win.NewInputFrame();
