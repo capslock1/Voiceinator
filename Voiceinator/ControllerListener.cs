@@ -38,6 +38,8 @@ public class ControllerListener : UIElement
     {
         mainMenu?.Destroy();
         auxMenu?.Destroy();
+        mainMenu = null;
+        auxMenu = null;
     }
 
     [OnInputUpdate]
@@ -48,8 +50,11 @@ public class ControllerListener : UIElement
         if(joy == null) return;
         if(joy.AxisCount < 6) return;
 
-        if(joy.IsButtonPressed((int)ButtonMap.Options))
-            SetMenu(Menus.MainMenu(this));
+        if (joy.IsButtonPressed((int)ButtonMap.Options))
+        {
+            ClearMenus();
+            SetMenu(Menus.MainMenu(this), null);
+        }
 
         if(mainMenu == null)
         {
