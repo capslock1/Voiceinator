@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Voiceinator;
 
 /// <summary>
-/// all stolen from PInvoke.net
+/// mostly stolen from PInvoke.net
 /// </summary>
 public static class SimulatedInput
 {
@@ -21,12 +21,25 @@ public static class SimulatedInput
 			Input.U.ki.wScan = (short)c;
 			Input.U.ki.dwFlags = KEYEVENTF.UNICODE;
 			Inputs[inputIndex] = Input;
+
 			Input.U.ki.dwFlags |= KEYEVENTF.KEYUP;
 			Inputs[inputIndex + 1] = Input;
+
 			inputIndex += 2;
 		}
         SendInput((uint)Inputs.Length, Inputs, INPUT.Size);
 	}
+
+    public static void SendSpecial(Keycodes keycode)
+    {
+        INPUT[] inputs = new INPUT[2];
+        ref var input = ref inputs[0];
+        input.type = 1; // kebyaord
+        input.U.ki.wVk = (short)keycode;
+        inputs[1] = inputs[0];
+        inputs[1].U.ki.dwFlags |= KEYEVENTF.KEYUP;
+        SendInput(2, inputs, INPUT.Size);
+    }
 
     public static void MoveMouse(int dx, int dy)
     {
@@ -111,7 +124,7 @@ public static class SimulatedInput
     /// Declaration of external SendInput method
     /// </summary>
     [DllImport("user32.dll")]
-    internal static extern uint SendInput(
+    static extern uint SendInput(
         uint nInputs,
         [MarshalAs(UnmanagedType.LPArray), In] INPUT[] pInputs,
         int cbSize);
@@ -119,7 +132,7 @@ public static class SimulatedInput
 
     // Declare the INPUT struct
     [StructLayout(LayoutKind.Sequential)]
-    public struct INPUT
+    struct INPUT
     {
         public uint type;
         public InputUnion U;
@@ -131,7 +144,7 @@ public static class SimulatedInput
 
     // Declare the InputUnion struct
     [StructLayout(LayoutKind.Explicit)]
-    public struct InputUnion
+    struct InputUnion
     {
         [FieldOffset(0)]
         internal MOUSEINPUT mi;
@@ -142,7 +155,7 @@ public static class SimulatedInput
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct MOUSEINPUT
+    struct MOUSEINPUT
     {
         internal int dx;
         internal int dy;
@@ -153,7 +166,7 @@ public static class SimulatedInput
     }
 
     [Flags]
-    public enum MouseEventDataXButtons : uint
+    enum MouseEventDataXButtons : uint
     {
         Nothing = 0x00000000,
         XBUTTON1 = 0x00000001,
@@ -161,7 +174,7 @@ public static class SimulatedInput
     }
 
     [Flags]
-    public enum MOUSEEVENTF : uint
+    enum MOUSEEVENTF : uint
     {
         ABSOLUTE = 0x8000,
         HWHEEL = 0x01000,
@@ -180,7 +193,7 @@ public static class SimulatedInput
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct KEYBDINPUT
+    struct KEYBDINPUT
     {
         internal short wVk; // enum removed cuz too big
         internal short wScan; // enum removed cuz too big
@@ -190,7 +203,7 @@ public static class SimulatedInput
     }
 
     [Flags]
-    public enum KEYEVENTF : uint
+    enum KEYEVENTF : uint
     {
         EXTENDEDKEY = 0x0001,
         KEYUP = 0x0002,
@@ -202,10 +215,39 @@ public static class SimulatedInput
     /// Define HARDWAREINPUT struct
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public struct HARDWAREINPUT
+    struct HARDWAREINPUT
     {
         internal int uMsg;
         internal short wParamL;
         internal short wParamH;
+    }
+
+    public enum Keycodes : short
+    {
+        // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+        Backspace = 0x08,
+        Tab = 0x09,
+        // gap
+        Enter = 0x0D,
+        // gap
+        Shift = 0x10,
+        Control = 0x11,
+        Alt = 0x12,
+        // gap
+        CapsLock = 0x14,
+        // gap
+        Escape = 0x1B,
+        // gap
+        LeftArrow = 0x25,
+        UpArrow = 0x26,
+        RightArrow = 0x27,
+        DownArrow = 0x28,
+        // gap
+        Insert = 0x2D,
+        Delete = 0x2E,
+        // gap
+        A = 0x41,
+        // gap
+        Windows = 0x5B,
     }
 }

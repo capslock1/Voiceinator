@@ -14,8 +14,6 @@ public class ControllerListener : UIElement
     public static float ScrollSensitivity = 12.5f;
     public static float ScrollDirectionDeadzone = 0.4f;
 
-    public static readonly Box2 MainMenuShape = new(0.3f,0.3f,0.7f,0.7f);
-
     Vector2 floatMousePos;
     Vector2 floatScrollPos;
 
@@ -51,11 +49,7 @@ public class ControllerListener : UIElement
         if(joy.AxisCount < 6) return;
 
         if(joy.IsButtonPressed((int)ButtonMap.Options))
-            SetMenu(new(this, [
-                ("Close", a => a.ClearMenus()),
-                ("Test option!", a => {}),
-                (":D", a => {})
-            ], MainMenuShape));
+            SetMenu(Menus.MainMenu(this));
 
         if(mainMenu == null)
         {
