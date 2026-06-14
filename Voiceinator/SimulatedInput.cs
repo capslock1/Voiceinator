@@ -39,6 +39,74 @@ public static class SimulatedInput
         SendInput(1, inputs, INPUT.Size);
     }
 
+    public static void Click(MouseButton mouseButton)
+    {
+        INPUT[] inputs = new INPUT[1];
+        ref var input = ref inputs[0];
+        input.type = 0; // 0 = mouse input
+        switch(mouseButton)
+        {
+            case MouseButton.Left:
+            input.U.mi.dwFlags = MOUSEEVENTF.LEFTDOWN;
+            break;
+            case MouseButton.Middle:
+            input.U.mi.dwFlags = MOUSEEVENTF.MIDDLEDOWN;
+            break;
+            case MouseButton.Right:
+            input.U.mi.dwFlags = MOUSEEVENTF.RIGHTDOWN;
+            break;
+            case MouseButton.Extra1:
+            input.U.mi.dwFlags = MOUSEEVENTF.XDOWN;
+            input.U.mi.mouseData = MouseEventDataXButtons.XBUTTON1;
+            break;
+            case MouseButton.Extra2:
+            input.U.mi.dwFlags = MOUSEEVENTF.XDOWN;
+            input.U.mi.mouseData = MouseEventDataXButtons.XBUTTON2;
+            break;
+        }
+        SendInput(1, inputs, INPUT.Size);
+    }
+    
+    public static void Unclick(MouseButton mouseButton)
+    {
+        INPUT[] inputs = new INPUT[1];
+        ref var input = ref inputs[0];
+        input.type = 0; // 0 = mouse input
+        switch(mouseButton)
+        {
+            case MouseButton.Left:
+            input.U.mi.dwFlags = MOUSEEVENTF.LEFTUP;
+            break;
+            case MouseButton.Middle:
+            input.U.mi.dwFlags = MOUSEEVENTF.MIDDLEUP;
+            break;
+            case MouseButton.Right:
+            input.U.mi.dwFlags = MOUSEEVENTF.RIGHTUP;
+            break;
+            case MouseButton.Extra1:
+            input.U.mi.dwFlags = MOUSEEVENTF.XUP;
+            input.U.mi.mouseData = MouseEventDataXButtons.XBUTTON1;
+            break;
+            case MouseButton.Extra2:
+            input.U.mi.dwFlags = MOUSEEVENTF.XUP;
+            input.U.mi.mouseData = MouseEventDataXButtons.XBUTTON2;
+            break;
+        }
+        SendInput(1, inputs, INPUT.Size);
+    }
+
+    public static void Scroll(int horizontal, int vertical)
+    {
+        INPUT[] inputs = new INPUT[2];
+        inputs[0].type = 0; // 0 = mouse input
+        inputs[0].U.mi.dwFlags = MOUSEEVENTF.HWHEEL;
+        inputs[0].U.mi.mouseData = (MouseEventDataXButtons)horizontal;
+        inputs[1].type = 0; // 0 = mouse input
+        inputs[1].U.mi.dwFlags = MOUSEEVENTF.WHEEL;
+        inputs[1].U.mi.mouseData = (MouseEventDataXButtons)vertical;
+        SendInput(2, inputs, INPUT.Size);
+    }
+
     /// <summary>
     /// Declaration of external SendInput method
     /// </summary>

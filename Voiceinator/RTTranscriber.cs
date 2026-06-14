@@ -27,7 +27,7 @@ public static class RTTranscriber
 
 	static RTTranscriber()
 	{
-		var trans = LocalTranscriber.LoadAsync("default");
+		var trans = LocalTranscriber.LoadAsync("quality");
 		Transcriber = trans.Result;
 
 		Recorder = new WaveInEvent
