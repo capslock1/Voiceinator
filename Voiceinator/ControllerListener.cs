@@ -1,9 +1,9 @@
 
 using System.Linq;
 using OpenTK.Mathematics;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
-using SlopperEngine.UI.Display;
 
 namespace Voiceinator;
 
@@ -11,17 +11,35 @@ public class ControllerListener : UIElement
 {
     public static float Deadzone = 0.1f;
     public static float MoveSensitivity = 50;
-    public static float ScrollSensitivity = 50;
+    public static float ScrollSensitivity = 12.5f;
     public static float ScrollDirectionDeadzone = 0.4f;
 
-    ColorRectangle slider1;
-    ColorRectangle slider2;
+    public static readonly Box2 MainMenuShape = new(0.3f,0.3f,0.7f,0.7f);
+
     Vector2 floatMousePos;
     Vector2 floatScrollPos;
-    public ControllerListener()
+
+    ControllerMenu? mainMenu;
+    ControllerMenu? auxMenu;
+
+    public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
-        UIChildren.Add(slider1 = new(new(0,0,.1f,.1f),new(1,1,0,0.2f)));
-        UIChildren.Add(slider2 = new(new(0,0,.1f,.1f),new(1,0,1,0.2f)));
+        mainMenu?.Destroy();
+        mainMenu = main;
+        UIChildren.Add(main);
+
+        if(aux != null)
+        {
+            auxMenu?.Destroy();
+            auxMenu = aux;
+            UIChildren.Add(aux);
+        } 
+    }
+
+    public void ClearMenus()
+    {
+        mainMenu?.Destroy();
+        auxMenu?.Destroy();
     }
 
     [OnInputUpdate]
@@ -30,13 +48,35 @@ public class ControllerListener : UIElement
         var joy = args.GamepadState.FirstOrDefault(a => a != null);
 
         if(joy == null) return;
-        if(joy.AxisCount < 4) return;
+        if(joy.AxisCount < 6) return;
+
+        if(joy.IsButtonPressed((int)ButtonMap.Options))
+            SetMenu(new(this, [
+                ("Close", a => a.ClearMenus()),
+                ("Test option!", a => {}),
+                (":D", a => {})
+            ], MainMenuShape));
+
+        if(mainMenu == null)
+        {
+            SimulateMouseInput(joy);
+            return;
+        }
 
         Vector2 axis1 = new(joy.GetAxis(0), -joy.GetAxis(1));
         Vector2 axis2 = new(joy.GetAxis(2), -joy.GetAxis(3));
 
-        slider1.LocalShape.Center = .5f * (axis1 + Vector2.One);
-        slider2.LocalShape.Center = .5f * (axis2 + Vector2.One);
+        if(axis1.LengthSquared > 1) axis1.Normalize();
+        if(axis2.LengthSquared > 1) axis2.Normalize();
+
+        mainMenu?.Update(axis1, joy.GetAxis(4));
+        auxMenu?.Update(axis2, joy.GetAxis(5));
+    }
+
+    void SimulateMouseInput(JoystickState joy)
+    {
+        Vector2 axis1 = new(joy.GetAxis(0), -joy.GetAxis(1));
+        Vector2 axis2 = new(joy.GetAxis(2), -joy.GetAxis(3));
 
         float moveMag = axis1.Length;
         if(moveMag > 1)
@@ -96,8 +136,8 @@ public class ControllerListener : UIElement
             SimulatedInput.Unclick(MouseButton.Right);
     }
 
-    protected override UIElementSize GetSizeConstraints()
-    {
-        return new(Alignment.Middle, Alignment.Middle, 100, 100, 100, 100);
-    }
+    // protected override UIElementSize GetSizeConstraints()
+    // {
+    //     return new(Alignment.Middle, Alignment.Middle, 100, 100, 100, 100);
+    // }
 }
