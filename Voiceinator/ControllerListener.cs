@@ -50,11 +50,22 @@ public class ControllerListener : UIElement
         if(joy == null) return;
         if(joy.AxisCount < 6) return;
 
-        if (joy.IsButtonPressed((int)ButtonMap.Options))
+        if (joy.IsButtonPressed((int)ButtonMap.Share))
         {
             ClearMenus();
             SetMenu(Menus.MainMenu(this), null);
         }
+
+		if (joy.IsButtonPressed((int)ButtonMap.BumpL))
+		{
+			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.A+3);
+		}
+		if (joy.IsButtonReleased((int)ButtonMap.BumpL))
+		{
+			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.A+3);
+			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+		}
 
         if(mainMenu == null)
         {

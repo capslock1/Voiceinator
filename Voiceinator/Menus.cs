@@ -14,7 +14,8 @@ public static class Menus
         return new(listener, [
                 ("Close", a => a.ClearMenus()),
                 ("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
-                ("Keystroke", a => SetKeystroke(false, false, false, false, false, 's', a))
+                ("Keystroke", a => SetKeystroke(false, false, false, false, false, 's', a)),
+                ("Quick Keystrokes", a => SetQuickKeystrokes(a)),
             ], MainMenuShape);
     }
 
@@ -48,7 +49,7 @@ public static class Menus
             {
                 char c1 = "`1234567890-="[i];
                 char c2 = "~!@#$%^&*()_+"[i];
-                char main = uppercase ? c2 : c1;
+                char main = uppercase ^ keyboardHalf ? c2 : c1;
                 butts[i+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
             }
             return butts;
@@ -62,7 +63,7 @@ public static class Menus
             {
                 char c1 = "[]\\;',./"[i];
                 char c2 = "{}|:\"<>?"[i];
-                char main = uppercase ? c2 : c1;
+                char main = uppercase ^ keyboardHalf ? c2 : c1;
                 butts[i+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
             }
             return butts;
@@ -74,12 +75,53 @@ public static class Menus
         listener.SetMenu(
             new(listener, AlphabetKeyboard(false, keyboardHalf), MainPlusAuxShape),
             new(listener, [
-                ("Send keystroke", _ => SimulatedInput.ReleaseLastKeystroke()),
+                ("Send keystroke", _ => SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.A)),
                 ("Swap chars", a => SetKeystroke(!keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, letter, listener))
             ], AuxMenuShape,
-            a => SimulatedInput.StartKeystroke(controlHeld, altHeld, shiftHeld, superHeld, letter))
+            a => SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.A + (short)(char.ToLower(letter) - 'a')))
         );
     }
+	
+	public static void SetQuickKeystrokes(ControllerListener listener)
+	{
+		listener.ClearMenus();
+		listener.SetMenu(new(listener, [
+			("Close", _ => _.ClearMenus()),
+			("ctrl+s", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+18);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			("ctrl+a", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			("ctrl+x", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+23);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			("ctrl+c", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+2);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			("ctrl+v", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+21);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			("Screenie", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Windows);
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+18);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Windows);
+				_.ClearMenus();
+			})
+		], MainMenuShape));
+	}
 
     static (string, Action<ControllerListener>)[] AlphabetKeyboard(bool uppercase, bool keyboardHalf)
     {
@@ -95,6 +137,7 @@ public static class Menus
         }
         return butts;
     }
+
 
     public enum SelectedKeys
     {

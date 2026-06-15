@@ -21,7 +21,7 @@ public class Program : ISlopModEvents
 	{
 
 		MainContext.MultithreadedFrameUpdate = false;
-		MainContext.Instance.UpdateFrequency = 120;
+		MainContext.Instance.UpdateFrequency = 60;
 
 		Scene mainScene = Scene.CreateEmpty();
 		UIRenderer rend = new()
@@ -51,12 +51,12 @@ public class Program : ISlopModEvents
 
 		UIElement container = new();
 		mainScene.Children.Add(container);
-		TranscribeListener listener = new()
+		/*TranscribeListener listener = new()
 		{
 			LocalShape = new(.5f,.5f,.5f,.5f)
 		};
 		container.UIChildren.Add(listener);
-		container.UIChildren.Add(new VolumeDisplay{LocalShape = new(0,0,0.05f, 1)});
+		container.UIChildren.Add(new VolumeDisplay{LocalShape = new(0,0,0.05f, 1)});*/
 
 		container.UIChildren.Add(new ControllerListener());
 	}

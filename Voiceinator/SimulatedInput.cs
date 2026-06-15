@@ -32,24 +32,30 @@ public static class SimulatedInput
 
     public static void SendSpecial(Keycodes keycode)
     {
-        INPUT[] inputs = new INPUT[2];
-        ref var input = ref inputs[0];
-        input.type = 1; // kebyaord
-        input.U.ki.wVk = (short)keycode;
-        inputs[1] = inputs[0];
-        inputs[1].U.ki.dwFlags |= KEYEVENTF.KEYUP;
-        SendInput(2, inputs, INPUT.Size);
+        INPUT[] inputs = [KeycodeInput(keycode, false), KeycodeInput(keycode, true)];
+		SendInput(2, inputs, INPUT.Size);
     }
 
-    public static void StartKeystroke(bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, char letter)
+    public static void StartKeystroke(Keycodes code)
     {
-        
+        INPUT[] puts = [KeycodeInput(code, false)];
+		SendInput(1, puts, INPUT.Size);
     }
 
-    public static void ReleaseLastKeystroke()
+    public static void ReleaseKeystroke(Keycodes code)
     {
-        
+        INPUT[] puts = [KeycodeInput(code, true)];
+		SendInput(1, puts, INPUT.Size);
     }
+
+	static INPUT KeycodeInput(Keycodes code, bool up)
+	{
+		INPUT res = default;
+		res.type = 1; // keyboa
+		res.U.ki.wVk = (short)code;
+		if(up) res.U.ki.dwFlags = KEYEVENTF.KEYUP;
+		return res;
+	}
 
     public static void MoveMouse(int dx, int dy)
     {
