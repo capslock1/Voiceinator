@@ -41,6 +41,16 @@ public static class SimulatedInput
         SendInput(2, inputs, INPUT.Size);
     }
 
+    public static void StartKeystroke(bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, char letter)
+    {
+        
+    }
+
+    public static void ReleaseLastKeystroke()
+    {
+        
+    }
+
     public static void MoveMouse(int dx, int dy)
     {
         INPUT[] inputs = new INPUT[1];

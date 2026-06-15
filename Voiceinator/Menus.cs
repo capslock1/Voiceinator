@@ -13,8 +13,8 @@ public static class Menus
     {
         return new(listener, [
                 ("Close", a => a.ClearMenus()),
-                ("Keyboard", a => {SetKeyboard(false, false, SelectedKeys.Alphabet, a);}),
-                (":D", a => {})
+                ("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
+                ("Keystroke", a => SetKeystroke(false, false, false, false, false, 's', a))
             ], MainMenuShape);
     }
 
@@ -25,7 +25,7 @@ public static class Menus
         new(listener, keys switch {
             SelectedKeys.Numbers => NumbersKeyboard(),
             SelectedKeys.Punctuation => PunctuationKeyboard(),
-            _ => AlphabetKeyboard(),
+            _ => AlphabetKeyboard(uppercase, keyboardHalf),
         }, MainPlusAuxShape), 
 
         new(listener, [
@@ -39,21 +39,6 @@ public static class Menus
             ("delete", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Delete)),
             ("enter", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
         ], AuxMenuShape));
-
-        (string, Action<ControllerListener>)[] AlphabetKeyboard()
-        {
-            (string, Action<ControllerListener>)[] butts = new (string, Action<ControllerListener>)[14];
-            butts[0] = ("Close", a => a.ClearMenus());
-            int start = uppercase ? 'A' : 'a';
-            for(int i = start; i<start+26; i+=2)
-            {
-                char c1 = (char)i;
-                char c2 = (char)(i+1);
-                char main = keyboardHalf ? c2 : c1;
-                butts[(i-start)/2+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
-            }
-            return butts;
-        }
 
         (string, Action<ControllerListener>)[] NumbersKeyboard()
         {
@@ -82,6 +67,33 @@ public static class Menus
             }
             return butts;
         }
+    }
+
+    public static void SetKeystroke(bool keyboardHalf, bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, char letter, ControllerListener listener)
+    {
+        listener.SetMenu(
+            new(listener, AlphabetKeyboard(false, keyboardHalf), MainPlusAuxShape),
+            new(listener, [
+                ("Send keystroke", _ => SimulatedInput.ReleaseLastKeystroke()),
+                ("Swap chars", a => SetKeystroke(!keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, letter, listener))
+            ], AuxMenuShape,
+            a => SimulatedInput.StartKeystroke(controlHeld, altHeld, shiftHeld, superHeld, letter))
+        );
+    }
+
+    static (string, Action<ControllerListener>)[] AlphabetKeyboard(bool uppercase, bool keyboardHalf)
+    {
+        (string, Action<ControllerListener>)[] butts = new (string, Action<ControllerListener>)[14];
+        butts[0] = ("Close", a => a.ClearMenus());
+        int start = uppercase ? 'A' : 'a';
+        for(int i = start; i<start+26; i+=2)
+        {
+            char c1 = (char)i;
+            char c2 = (char)(i+1);
+            char main = keyboardHalf ? c2 : c1;
+            butts[(i-start)/2+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
+        }
+        return butts;
     }
 
     public enum SelectedKeys

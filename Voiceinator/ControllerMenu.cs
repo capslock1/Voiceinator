@@ -20,12 +20,15 @@ public class ControllerMenu : UIElement
     readonly UIElement _cursor;
 
     float _triggerLastFrame = -1;
+    bool _middleHeld;
+    Action<ControllerListener>? _middleInstantAction;
 
-    public ControllerMenu(ControllerListener owner, (string, Action<ControllerListener>)[] options, Box2 shape) : base(shape)
+    public ControllerMenu(ControllerListener owner, (string, Action<ControllerListener>)[] options, Box2 shape, Action<ControllerListener>? middleInstantAction = null) : base(shape)
     {
         _options = options;
         _owner = owner;
         _optionDisplays = new TextBox[options.Length];
+        _middleInstantAction = middleInstantAction;
         UIChildren.Add(_holder = new());
         UIChildren.Add(_cursor = new ControllerCursor());
 
@@ -76,8 +79,20 @@ public class ControllerMenu : UIElement
         _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? foregrEnabled : backgrEnabled;
         _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? backgrEnabled : foregrEnabled;
 
-        if(_triggerLastFrame > 0 && trigger < 0)
-            _options[indexOfClosest].Item2?.Invoke(_owner);
+        if(_triggerLastFrame < 0 && trigger >= 0 && _middleInstantAction != null)
+        {
+            _middleInstantAction.Invoke(_owner);
+            _middleHeld = true;
+        }
+        if(_triggerLastFrame > 0 && trigger <= 0)
+        {
+            if(_middleHeld)
+            {
+                _middleHeld = false;
+                _options[0].Item2?.Invoke(_owner);
+            }
+            else _options[indexOfClosest].Item2?.Invoke(_owner);
+        }
         _triggerLastFrame = trigger;
     }
 
