@@ -31,6 +31,7 @@ public static class Menus
 
         new(listener, [
             new("Swap chars", a => SetKeyboard(uppercase, !keyboardHalf, keys, a)),
+            new("enter", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
             new(uppercase ? "lowercase" : "UPPERCASE", a => SetKeyboard(!uppercase, keyboardHalf, keys, a)),
             new("Chars", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Alphabet, a)),
             new("Nums", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Numbers, a)),
@@ -38,7 +39,6 @@ public static class Menus
             new("space", a => SimulatedInput.SendString(" ")),
             new("backsp", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Backspace)),
             new("delete", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Delete)),
-            new("enter", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
         ], AuxMenuShape));
 
         MenuItem[] NumbersKeyboard()
@@ -81,6 +81,10 @@ public static class Menus
 			SimulatedInput.Keycodes.Enter => "enter",
 			SimulatedInput.Keycodes.Delete => "delete",
 			SimulatedInput.Keycodes.Escape => "esc",
+			SimulatedInput.Keycodes.UpArrow => "up",
+			SimulatedInput.Keycodes.DownArrow => "down",
+			SimulatedInput.Keycodes.LeftArrow => "left",
+			SimulatedInput.Keycodes.RightArrow => "right",
 			_ => "unknown",
 		};
 		string name = "Send keystroke: ";
@@ -113,6 +117,14 @@ public static class Menus
                 new("alt", a => SetKeystroke(keyboardHalf, controlHeld, !altHeld, shiftHeld, superHeld, letter, listener)),
                 new("shift", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, !shiftHeld, superHeld, letter, listener)),
                 new("super", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, !superHeld, letter, listener)),
+                new("backsp", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.Backspace, listener)),
+                new("enter", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.Enter, listener)),
+                new("delete", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.Delete, listener)),
+                new("esc", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.Escape, listener)),
+                new("up", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.UpArrow, listener)),
+                new("down", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.DownArrow, listener)),
+                new("left", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.LeftArrow, listener)),
+                new("right", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.RightArrow, listener)),
             ], AuxMenuShape)
         );
     }
@@ -158,7 +170,7 @@ public static class Menus
 		], MainMenuShape));
 	}
 
-    static MenuItem[] AlphabetKeyboard(bool uppercase, bool keyboardHalf, Action<char>? onSelectAction = null)
+    public static MenuItem[] AlphabetKeyboard(bool uppercase, bool keyboardHalf, Action<char>? onSelectAction = null)
     {
         var butts = new MenuItem[14];
         butts[0] = new("Close", a => a.ClearMenus());

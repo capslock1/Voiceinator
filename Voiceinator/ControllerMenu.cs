@@ -47,7 +47,7 @@ public class ControllerMenu : UIElement
             _optionDisplays[i] = butt;
             if(i != 0)
             {
-                float radian = i / (float)(options.Length-1);
+                float radian = (i-1) / (float)(options.Length-1);
                 radian *= float.Tau;
                 butt.LocalShape.Center = (Vector2.One + new Vector2(float.Sin(radian), float.Cos(radian))) * .5f;
             }
