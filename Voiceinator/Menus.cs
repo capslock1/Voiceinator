@@ -12,10 +12,10 @@ public static class Menus
     public static ControllerMenu MainMenu(ControllerListener listener)
     {
         return new(listener, [
-                ("Close", a => a.ClearMenus()),
-                ("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
-                ("Keystroke", a => SetKeystroke(false, false, false, false, false, 's', a)),
-                ("Quick Keystrokes", a => SetQuickKeystrokes(a)),
+                new("Close", a => a.ClearMenus()),
+                new("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
+                new("Keystroke", a => SetKeystroke(false, false, false, false, false, SimulatedInput.Keycodes.Backspace, a)),
+                new("Quick Keystrokes", a => SetQuickKeystrokes(a)),
             ], MainMenuShape);
     }
 
@@ -30,55 +30,90 @@ public static class Menus
         }, MainPlusAuxShape), 
 
         new(listener, [
-            ("Swap chars", a => SetKeyboard(uppercase, !keyboardHalf, keys, a)),
-            (uppercase ? "lowercase" : "UPPERCASE", a => SetKeyboard(!uppercase, keyboardHalf, keys, a)),
-            ("Chars", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Alphabet, a)),
-            ("Nums", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Numbers, a)),
-            ("Punct", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Punctuation, a)),
-            ("space", a => SimulatedInput.SendString(" ")),
-            ("backsp", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Backspace)),
-            ("delete", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Delete)),
-            ("enter", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
+            new("Swap chars", a => SetKeyboard(uppercase, !keyboardHalf, keys, a)),
+            new(uppercase ? "lowercase" : "UPPERCASE", a => SetKeyboard(!uppercase, keyboardHalf, keys, a)),
+            new("Chars", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Alphabet, a)),
+            new("Nums", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Numbers, a)),
+            new("Punct", a => SetKeyboard(uppercase, keyboardHalf, SelectedKeys.Punctuation, a)),
+            new("space", a => SimulatedInput.SendString(" ")),
+            new("backsp", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Backspace)),
+            new("delete", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Delete)),
+            new("enter", _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
         ], AuxMenuShape));
 
-        (string, Action<ControllerListener>)[] NumbersKeyboard()
+        MenuItem[] NumbersKeyboard()
         {
-            (string, Action<ControllerListener>)[] butts = new (string, Action<ControllerListener>)[14];
-            butts[0] = ("Close", a => a.ClearMenus());
+            MenuItem[] butts = new MenuItem[14];
+            butts[0] = new("Close", a => a.ClearMenus());
             for(int i = 0; i<13; i++)
             {
                 char c1 = "`1234567890-="[i];
                 char c2 = "~!@#$%^&*()_+"[i];
                 char main = uppercase ^ keyboardHalf ? c2 : c1;
-                butts[i+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
+                butts[i+1] = new($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
             }
             return butts;
         }
 
-        (string, Action<ControllerListener>)[] PunctuationKeyboard()
+        MenuItem[] PunctuationKeyboard()
         {
-            (string, Action<ControllerListener>)[] butts = new (string, Action<ControllerListener>)[9];
-            butts[0] = ("Close", a => a.ClearMenus());
+            var butts = new MenuItem[9];
+            butts[0] = new("Close", a => a.ClearMenus());
             for(int i = 0; i<8; i++)
             {
                 char c1 = "[]\\;',./"[i];
                 char c2 = "{}|:\"<>?"[i];
                 char main = uppercase ^ keyboardHalf ? c2 : c1;
-                butts[i+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
+                butts[i+1] = new($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
             }
             return butts;
         }
     }
 
-    public static void SetKeystroke(bool keyboardHalf, bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, char letter, ControllerListener listener)
+    public static void SetKeystroke(bool keyboardHalf, bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, SimulatedInput.Keycodes letter, ControllerListener listener)
     {
+		uint charIndex = (uint)(letter - SimulatedInput.Keycodes.A);
+		string chara;
+		if(charIndex < 26) chara = $"{(char)('a' + (short)charIndex)}";
+		else chara = letter switch
+		{
+			SimulatedInput.Keycodes.Backspace => "backsp",
+			SimulatedInput.Keycodes.Enter => "enter",
+			SimulatedInput.Keycodes.Delete => "delete",
+			SimulatedInput.Keycodes.Escape => "esc",
+			_ => "unknown",
+		};
+		string name = "Send keystroke: ";
+		if(controlHeld) name += "ctrl + ";
+		if(altHeld) name += "alt + ";
+		if(shiftHeld) name += "shift + ";
+		if(superHeld) name += "super + ";
+		name += chara;
         listener.SetMenu(
-            new(listener, AlphabetKeyboard(false, keyboardHalf), MainPlusAuxShape),
+            new(listener, AlphabetKeyboard(false, keyboardHalf, c => 
+				SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, SimulatedInput.Keycodes.A + (short)(char.ToLower(c) - 'a'), listener)), MainPlusAuxShape),
             new(listener, [
-                ("Send keystroke", _ => SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.A)),
-                ("Swap chars", a => SetKeystroke(!keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, letter, listener))
-            ], AuxMenuShape,
-            a => SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.A + (short)(char.ToLower(letter) - 'a')))
+                new(name, 
+					_ => {
+						SimulatedInput.ReleaseKeystroke(letter);
+						if(superHeld)  SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Windows);
+						if(shiftHeld)  SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+						if(altHeld)    SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Alt);
+						if(controlHeld)SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+					}, 
+					a => {
+						if(controlHeld)SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+						if(altHeld)    SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Alt);
+						if(shiftHeld)  SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+						if(superHeld)  SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Windows);
+						SimulatedInput.StartKeystroke(letter);
+					}),
+                new("Swap chars", a => SetKeystroke(!keyboardHalf, controlHeld, altHeld, shiftHeld, superHeld, letter, listener)),
+                new("ctrl", a => SetKeystroke(keyboardHalf, !controlHeld, altHeld, shiftHeld, superHeld, letter, listener)),
+                new("alt", a => SetKeystroke(keyboardHalf, controlHeld, !altHeld, shiftHeld, superHeld, letter, listener)),
+                new("shift", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, !shiftHeld, superHeld, letter, listener)),
+                new("super", a => SetKeystroke(keyboardHalf, controlHeld, altHeld, shiftHeld, !superHeld, letter, listener)),
+            ], AuxMenuShape)
         );
     }
 	
@@ -86,33 +121,33 @@ public static class Menus
 	{
 		listener.ClearMenus();
 		listener.SetMenu(new(listener, [
-			("Close", _ => _.ClearMenus()),
-			("ctrl+s", _ => {
+			new("Close", _ => _.ClearMenus()),
+			new("ctrl+s", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+18);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
-			("ctrl+a", _ => {
+			new("ctrl+a", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
-			("ctrl+x", _ => {
+			new("ctrl+x", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+23);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
-			("ctrl+c", _ => {
+			new("ctrl+c", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+2);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
-			("ctrl+v", _ => {
+			new("ctrl+v", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+21);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
-			("Screenie", _ => {
+			new("Screenie", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Windows);
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+18);
@@ -123,17 +158,21 @@ public static class Menus
 		], MainMenuShape));
 	}
 
-    static (string, Action<ControllerListener>)[] AlphabetKeyboard(bool uppercase, bool keyboardHalf)
+    static MenuItem[] AlphabetKeyboard(bool uppercase, bool keyboardHalf, Action<char>? onSelectAction = null)
     {
-        (string, Action<ControllerListener>)[] butts = new (string, Action<ControllerListener>)[14];
-        butts[0] = ("Close", a => a.ClearMenus());
+        var butts = new MenuItem[14];
+        butts[0] = new("Close", a => a.ClearMenus());
         int start = uppercase ? 'A' : 'a';
         for(int i = start; i<start+26; i+=2)
         {
             char c1 = (char)i;
             char c2 = (char)(i+1);
             char main = keyboardHalf ? c2 : c1;
-            butts[(i-start)/2+1] = ($"{main}-{c1}{c2}", _ => {SimulatedInput.SendString($"{main}");});
+            butts[(i-start)/2+1] = new($"{main}-{c1}{c2}", _ =>
+			{
+				if(onSelectAction == null) SimulatedInput.SendString($"{main}");
+				else onSelectAction(main);
+			});
         }
         return butts;
     }

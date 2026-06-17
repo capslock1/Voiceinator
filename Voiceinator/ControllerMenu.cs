@@ -8,33 +8,31 @@ namespace Voiceinator;
 
 public class ControllerMenu : UIElement
 {
-    static readonly Color4<Rgba> backgrDisabled = new(0,0,0,0.3f);
+    static readonly Color4<Rgba> backgrDisabled = new(0,0,0,0.5f);
     static readonly Color4<Rgba> backgrEnabled = new(0,0.7f,0,1f);
-    static readonly Color4<Rgba> foregrDisabled = new (1,1,1,0.3f);
+    static readonly Color4<Rgba> foregrDisabled = new (1,1,1,1f);
     static readonly Color4<Rgba> foregrEnabled = new (1,1,1,1);
 
     readonly UIElement _holder;
-    readonly (string, Action<ControllerListener>)[] _options;
+    readonly MenuItem[] _options;
     readonly TextBox[] _optionDisplays;
     readonly ControllerListener _owner;
     readonly UIElement _cursor;
 
     float _triggerLastFrame = -1;
-    bool _middleHeld;
-    Action<ControllerListener>? _middleInstantAction;
+	int _indexForceHold = -1;
 
-    public ControllerMenu(ControllerListener owner, (string, Action<ControllerListener>)[] options, Box2 shape, Action<ControllerListener>? middleInstantAction = null) : base(shape)
+    public ControllerMenu(ControllerListener owner, MenuItem[] options, Box2 shape) : base(shape)
     {
         _options = options;
         _owner = owner;
         _optionDisplays = new TextBox[options.Length];
-        _middleInstantAction = middleInstantAction;
         UIChildren.Add(_holder = new());
         UIChildren.Add(_cursor = new ControllerCursor());
 
         for(int i = 0; i<options.Length; i++)
         {
-            var butt = new TextBox(options[i].Item1)
+            var butt = new TextBox(options[i].Name)
             {
                 BackgroundColor = backgrDisabled,
                 TextColor = foregrDisabled,
@@ -76,25 +74,29 @@ public class ControllerMenu : UIElement
                 distOfClosest = dist;
             }
         }
+		if(_indexForceHold > -1) indexOfClosest = _indexForceHold;
         _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? foregrEnabled : backgrEnabled;
         _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? backgrEnabled : foregrEnabled;
 
-        if(_triggerLastFrame < 0 && trigger >= 0 && _middleInstantAction != null)
+        if(_triggerLastFrame < 0 && trigger >= 0 && _options[indexOfClosest].OnStartSelect != null)
         {
-            _middleInstantAction.Invoke(_owner);
-            _middleHeld = true;
+            _options[indexOfClosest].OnStartSelect(_owner);
+			_indexForceHold = indexOfClosest;
         }
         if(_triggerLastFrame > 0 && trigger <= 0)
         {
-            if(_middleHeld)
-            {
-                _middleHeld = false;
-                _options[0].Item2?.Invoke(_owner);
-            }
-            else _options[indexOfClosest].Item2?.Invoke(_owner);
+            _options[indexOfClosest].OnSelect?.Invoke(_owner);
+			_indexForceHold = -1;
         }
         _triggerLastFrame = trigger;
     }
+
+	protected override void OnDestroyed()
+	{
+		if(_indexForceHold < 0) return;
+		_options[_indexForceHold].OnSelect(_owner);
+		_indexForceHold = -1;
+	}
 
     class TextShadow : UIElement
     {

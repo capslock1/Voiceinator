@@ -9,6 +9,7 @@ using SlopperEngine.UI.Base;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Windo = SlopperEngine.Windowing.Window;
 using OpenTK.Windowing.Desktop;
+using Python.Runtime;
 
 public class Program : ISlopModEvents
 {
@@ -19,6 +20,13 @@ public class Program : ISlopModEvents
 
 	public static void OnModLoad()
 	{
+		Runtime.PythonDLL = "python310.dll";
+		PythonEngine.Initialize();
+		using var _ = Py.GIL();
+		dynamic moonshine = Py.Import("moonshine_voice");
+		dynamic transcriber = moonshine.Transcriber(
+			"C:/Users/cstor/AppData/Local/moonshine_voice/moonshine_voice/Cache/download.moonshine.ai/model/medium-streaming-en/quantized", 
+			moonshine.string_to_model_arch("medium-streaming"));
 
 		MainContext.MultithreadedFrameUpdate = false;
 		MainContext.Instance.UpdateFrequency = 60;
