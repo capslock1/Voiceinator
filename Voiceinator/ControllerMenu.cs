@@ -8,10 +8,6 @@ namespace Voiceinator;
 
 public class ControllerMenu : UIElement
 {
-    static readonly Color4<Rgba> backgrDisabled = new(0,0,0,0.5f);
-    static readonly Color4<Rgba> backgrEnabled = new(0,0.7f,0,1f);
-    static readonly Color4<Rgba> foregrDisabled = new (1,1,1,1f);
-    static readonly Color4<Rgba> foregrEnabled = new (1,1,1,1);
 
     readonly UIElement _holder;
     readonly MenuItem[] _options;
@@ -34,8 +30,8 @@ public class ControllerMenu : UIElement
         {
             var butt = new TextBox(options[i].Name)
             {
-                BackgroundColor = backgrDisabled,
-                TextColor = foregrDisabled,
+                BackgroundColor = Menus.backgrDisabled,
+                TextColor = Menus.foregrDisabled,
                 Horizontal = Alignment.Middle,
                 Vertical = Alignment.Middle,
                 Scale = 1,
@@ -65,8 +61,8 @@ public class ControllerMenu : UIElement
         float distOfClosest = 10000;
         for(int i = 0; i<_optionDisplays.Length; i++)
         {
-            _optionDisplays[i].BackgroundColor = backgrDisabled;
-            _optionDisplays[i].TextColor = foregrDisabled;
+            _optionDisplays[i].BackgroundColor = Menus.backgrDisabled;
+            _optionDisplays[i].TextColor = Menus.foregrDisabled;
             float dist = Vector2.Distance(UIPos, _optionDisplays[i].LocalShape.Center);
             if(dist < distOfClosest)
             {
@@ -75,8 +71,8 @@ public class ControllerMenu : UIElement
             }
         }
 		if(_indexForceHold > -1) indexOfClosest = _indexForceHold;
-        _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? foregrEnabled : backgrEnabled;
-        _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? backgrEnabled : foregrEnabled;
+        _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? Menus.foregrEnabled : Menus.backgrEnabled;
+        _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? Menus.backgrEnabled : Menus.foregrEnabled;
 
         if(_triggerLastFrame < 0 && trigger >= 0 && _options[indexOfClosest].OnStartSelect != null)
         {

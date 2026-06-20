@@ -29,6 +29,8 @@ public class LinearArrangedLayout : LayoutHandler
     /// </summary>
     public UISize Padding = UISize.FromPixels(new(4,4));
 
+    public bool Wrap = false;
+
     public override void LayoutChildren(UIElement owner, Box2 ownerGlobalShape)
     {
         var invOwnerSize = Vector2.One / ownerGlobalShape.Size;
@@ -61,6 +63,9 @@ public class LinearArrangedLayout : LayoutHandler
 
         var children = owner.UIChildren;
         bool flip = StartAtMax ^ IsLayoutHorizontal;
+
+        float wrapPos = 0;
+        float wrapSize = 0;
         for (int i = flip ? 0 : children.Count - 1; flip ? i < children.Count : i >= 0; i += flip ? 1 : -1) // disgusting loop
         {
             var ch = children[i];
@@ -70,19 +75,26 @@ public class LinearArrangedLayout : LayoutHandler
 
             var localBounds = new Box2(MapToLocal(globalBounds.Min), MapToLocal(globalBounds.Max));
             var corner = StartAtMax ? localBounds.Max : localBounds.Min;
+            if(position + (IsLayoutHorizontal ? localBounds.Size.X : localBounds.Size.Y) > 1)
+            {
+                position = 0;
+                wrapPos += wrapSize;
+                wrapSize = 0;
+            }
+            wrapSize = float.Max(wrapSize, IsLayoutHorizontal ? localBounds.Size.Y : localBounds.Size.X);
             float posDist = position - (IsLayoutHorizontal ? corner.X : corner.Y);
 
             float alignDist;
             switch (ChildAlignment)
             {
                 default:
-                    alignDist = 0.5f - (IsLayoutHorizontal ? localBounds.Center.Y : localBounds.Center.X);
+                    alignDist = 0.5f - (IsLayoutHorizontal ? localBounds.Center.Y : localBounds.Center.X) + wrapPos;
                     break;
                 case Alignment.Min:
-                    alignDist = IsLayoutHorizontal ? -localBounds.Min.Y : -localBounds.Min.X;
+                    alignDist = wrapPos + (IsLayoutHorizontal ? -localBounds.Min.Y : -localBounds.Min.X);
                     break;
                 case Alignment.Max:
-                    alignDist = 1 - (IsLayoutHorizontal ? localBounds.Max.Y : localBounds.Max.X);
+                    alignDist = 1 - wrapPos - (IsLayoutHorizontal ? localBounds.Max.Y : localBounds.Max.X);
                     break;
             }
             ch.LocalShape.Center += padding + (IsLayoutHorizontal ? new Vector2(posDist, alignDist) : new Vector2(alignDist, posDist));

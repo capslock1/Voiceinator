@@ -18,6 +18,9 @@ class MoonshineListener
 	public static bool FinishedLoading => doneLoad; 
 	static volatile bool doneLoad;
 
+	public static bool Recording => recording;
+	static volatile bool recording;
+
 	public static ConcurrentQueue<(SentenceEventType, string)> VoiceOutput = new();
 
 	public static void MoonshineInitialize()
@@ -25,8 +28,19 @@ class MoonshineListener
 		new Thread(Init).Start();
 	}
 
-	static WaveInEvent? Recorder;
+	static WaveInEvent Recorder;
 	static dynamic? transcriber;
+
+	static MoonshineListener()
+	{
+		Recorder = new WaveInEvent
+		{
+			DeviceNumber = 0, // indicates which microphone to use
+			WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(16000, 1),
+			BufferMilliseconds = 100
+		};
+		Recorder.DataAvailable += OnWave;
+	}
 
 	static void Init()
 	{
@@ -80,32 +94,23 @@ my_cool_transcriber.add_listener(my_cool_listener)
 		}
 	}
 
-
-	static MoonshineListener()
+	public static void StartListen()
 	{
-		Recorder = new WaveInEvent
-		{
-			DeviceNumber = 0, // indicates which microphone to use
-			WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(16000, 1),
-			BufferMilliseconds = 100
-		};
-		Recorder.DataAvailable += OnWave;
-	}
-
-	public static bool StartListen()
-	{
-		if(!doneLoad) return false;
 		using var _ = Py.GIL();
-		transcriber.start();
+		lock(transcriber)
+			transcriber.start();
+		System.Console.WriteLine( " here");
 		Recorder.StartRecording();
-		return true;
+		recording = true;
 	}
 
 	public static void StopListen()
 	{
 		using var _ = Py.GIL();
-		transcriber.stop();
+		lock(transcriber)
+			transcriber.stop();
 		Recorder.StopRecording();
+		recording = false;
 	}
 
 	unsafe static void OnWave(object? sender, WaveInEventArgs args)
