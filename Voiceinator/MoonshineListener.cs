@@ -25,7 +25,7 @@ class MoonshineListener
 
 	public static void MoonshineInitialize()
 	{
-		new Thread(Init).Start();
+		new Thread(Init){IsBackground = true}.Start();
 	}
 
 	static WaveInEvent Recorder;
@@ -39,7 +39,6 @@ class MoonshineListener
 			WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(16000, 1),
 			BufferMilliseconds = 100
 		};
-		Recorder.DataAvailable += OnWave;
 	}
 
 	static void Init()
@@ -88,10 +87,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 
 		doneLoad = true;
 
-		while(true)
-		{
-			Thread.Sleep(int.MaxValue);
-		}
+		Thread.Sleep(Timeout.Infinite);
 	}
 
 	public static void StartListen()
@@ -100,6 +96,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 		lock(transcriber)
 			transcriber.start();
 		System.Console.WriteLine( " here");
+		Recorder.DataAvailable += OnWave;
 		Recorder.StartRecording();
 		recording = true;
 	}
@@ -109,6 +106,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 		using var _ = Py.GIL();
 		lock(transcriber)
 			transcriber.stop();
+		Recorder.DataAvailable -= OnWave;
 		Recorder.StopRecording();
 		recording = false;
 	}

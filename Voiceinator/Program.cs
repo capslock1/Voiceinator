@@ -52,8 +52,6 @@ public class Program : ISlopModEvents
 
 		UIElement container = new();
 		mainScene.Children.Add(container);
-
-		container.UIChildren.Add(new MoonshineMenu());
 		container.UIChildren.Add(new ControllerListener());
 	}
 }

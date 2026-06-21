@@ -19,6 +19,7 @@ public class ControllerListener : UIElement
 
     ControllerMenu? mainMenu;
     ControllerMenu? auxMenu;
+	MoonshineMenu? moonMenu;
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
@@ -38,8 +39,10 @@ public class ControllerListener : UIElement
     {
         mainMenu?.Destroy();
         auxMenu?.Destroy();
+		moonMenu?.Destroy();
         mainMenu = null;
         auxMenu = null;
+		moonMenu = null;
     }
 
     [OnInputUpdate]
@@ -56,18 +59,24 @@ public class ControllerListener : UIElement
             SetMenu(Menus.MainMenu(this), null);
         }
 
-		if (joy.IsButtonPressed((int)ButtonMap.BumpL))
+		if (joy.IsButtonPressed((int)ButtonMap.BumpR))
 		{
 			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.A+3);
 		}
-		if (joy.IsButtonReleased((int)ButtonMap.BumpL))
+		if (joy.IsButtonReleased((int)ButtonMap.BumpR))
 		{
 			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.A+3);
 			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 		}
 
-        if(mainMenu == null)
+		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
+		{
+			moonMenu ??= new(this);
+			UIChildren.Add(moonMenu);
+		}
+
+        if(mainMenu == null && moonMenu == null)
         {
             SimulateMouseInput(joy);
             return;
@@ -81,6 +90,8 @@ public class ControllerListener : UIElement
 
         mainMenu?.Update(axis1, joy.GetAxis(4));
         auxMenu?.Update(axis2, joy.GetAxis(5));
+
+		moonMenu?.InputUpdate(joy);
     }
 
     void SimulateMouseInput(JoystickState joy)

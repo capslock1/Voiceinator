@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using OpenTK.Mathematics;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Layout;
@@ -14,10 +15,14 @@ public class MoonshineMenu : UIElement
 	UIElement wordsHolder = new();
 	List<TextBox> currentSentence = new();
 	UIElement? waitingForMoonshine;
+	List<string> sentence = new();
+	List<(string? sendUnicode, SimulatedInput.Keycodes keyCodeIfNotUnicode, bool raiseKeyCode)> actions = new();
 
-	public MoonshineMenu()
+	public MoonshineMenu(ControllerListener owner)
 	{
-		UIChildren.Add(waitingForMoonshine = new TextBox("waiting for moonshine...", Color4.White, Color4.Black){Scale = 1});
+		if(!MoonshineListener.FinishedLoading)
+			UIChildren.Add(waitingForMoonshine = new TextBox("waiting for moonshine...", Color4.White, Color4.Black){Scale = 1});
+		
 		wordsHolder.Layout.Value = new LinearArrangedLayout
 		{
 			ChildAlignment = Alignment.Max,
@@ -26,6 +31,24 @@ public class MoonshineMenu : UIElement
 			Wrap = true
 		};
 		UIChildren.Add(wordsHolder);
+
+		owner.SetMenu(new(owner, [
+			new("Cancel", a => a.ClearMenus()),
+			new("Send", a => {
+				foreach(var act in actions)
+				{
+					var txt = act.sendUnicode;
+					if(txt != null)
+					{
+						SimulatedInput.SendString(txt);
+						continue;
+					}
+
+					if(act.raiseKeyCode)
+						SimulatedInput.StartKeystroke(act.keyCodeIfNotUnicode);
+					else SimulatedInput.ReleaseKeystroke(act.keyCodeIfNotUnicode);
+				}}),
+		], new(.5f,.1f,.9f,.6f)));
 	}
 
 	[OnFrameUpdate]
@@ -58,10 +81,31 @@ public class MoonshineMenu : UIElement
 			currentSentence.Clear();
 			break;
 		}
+
+		actions.Clear();
+		foreach(var w in sentence)
+		{
+			// parse commands here
+			actions.Add((w, SimulatedInput.Keycodes.Backspace, false));
+			actions.Add((" ", SimulatedInput.Keycodes.Backspace, false));
+		}
+	}
+
+	public void InputUpdate(JoystickState joy)
+	{
+		// navigate sentence with dpad
+	}
+
+	protected override void OnDestroyed()
+	{
+		if(MoonshineListener.FinishedLoading)
+			MoonshineListener.StopListen();
 	}
 
 	void ParseSentence(string text)
 	{
+		if(currentSentence.Count > 0)
+			sentence.RemoveRange(sentence.Count - currentSentence.Count, currentSentence.Count);
 		foreach(var j in currentSentence)
 			j.Destroy();
 		currentSentence.Clear();
@@ -75,6 +119,7 @@ public class MoonshineMenu : UIElement
 			var n = new TextBox(trueWord, Menus.foregrEnabled, Menus.backgrDisabled){Scale = 1};
 			wordsHolder.UIChildren.Add(n);
 			currentSentence.Add(n);
+			sentence.Add(trueWord);
 		}
 	}
 
