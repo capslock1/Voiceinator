@@ -72,6 +72,7 @@ public class ControllerListener : UIElement
 
 		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
 		{
+			ClearMenus();
 			moonMenu ??= new(this);
 			UIChildren.Add(moonMenu);
 		}

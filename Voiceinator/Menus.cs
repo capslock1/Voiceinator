@@ -80,18 +80,7 @@ public static class Menus
 		uint charIndex = (uint)(letter - SimulatedInput.Keycodes.A);
 		string chara;
 		if(charIndex < 26) chara = $"{(char)('a' + (short)charIndex)}";
-		else chara = letter switch
-		{
-			SimulatedInput.Keycodes.Backspace => "backsp",
-			SimulatedInput.Keycodes.Enter => "enter",
-			SimulatedInput.Keycodes.Delete => "delete",
-			SimulatedInput.Keycodes.Escape => "esc",
-			SimulatedInput.Keycodes.UpArrow => "up",
-			SimulatedInput.Keycodes.DownArrow => "down",
-			SimulatedInput.Keycodes.LeftArrow => "left",
-			SimulatedInput.Keycodes.RightArrow => "right",
-			_ => "unknown",
-		};
+		else chara = SimulatedInput.KeycodeToString(letter);
 		string name = "Send keystroke: ";
 		if(controlHeld) name += "ctrl + ";
 		if(altHeld) name += "alt + ";

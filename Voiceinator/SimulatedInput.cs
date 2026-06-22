@@ -48,6 +48,28 @@ public static class SimulatedInput
 		SendInput(1, puts, INPUT.Size);
     }
 
+	public static string KeycodeToString(Keycodes letter)
+	{
+		return letter switch
+		{
+			Keycodes.Backspace => "backsp",
+			Keycodes.Enter => "enter",
+			Keycodes.Delete => "delete",
+			Keycodes.Escape => "esc",
+
+			Keycodes.UpArrow => "up",
+			Keycodes.DownArrow => "down",
+			Keycodes.LeftArrow => "left",
+			Keycodes.RightArrow => "right",
+
+			Keycodes.Shift => "shift",
+			Keycodes.Control => "control",
+			Keycodes.Alt => "alt",
+			Keycodes.Windows => "super",
+			_ => "unknown",
+		};
+	}
+
 	static INPUT KeycodeInput(Keycodes code, bool up)
 	{
 		INPUT res = default;

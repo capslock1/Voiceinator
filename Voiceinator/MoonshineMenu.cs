@@ -13,10 +13,13 @@ namespace Voiceinator;
 public class MoonshineMenu : UIElement
 {
 	UIElement wordsHolder = new();
+	UIElement whitespace = new(new(0,0,1,0.01f));
+	List<TextBox> resultText = new();
 	List<TextBox> currentSentence = new();
 	UIElement? waitingForMoonshine;
 	List<string> sentence = new();
-	List<(string? sendUnicode, SimulatedInput.Keycodes keyCodeIfNotUnicode, bool raiseKeyCode)> actions = new();
+	List<VoiceCommands.OutputAction> actions = new();
+	VoiceCommands commandsState = new();
 
 	public MoonshineMenu(ControllerListener owner)
 	{
@@ -34,21 +37,23 @@ public class MoonshineMenu : UIElement
 
 		owner.SetMenu(new(owner, [
 			new("Cancel", a => a.ClearMenus()),
-			new("Send", a => {
-				foreach(var act in actions)
-				{
-					var txt = act.sendUnicode;
-					if(txt != null)
-					{
-						SimulatedInput.SendString(txt);
-						continue;
-					}
+			new("Send", a => VoiceCommands.RunCommands(actions)),
+			new("Clear", a => {
+				sentence.Clear();
+				actions.Clear();
+				currentSentence.Clear();
+				whitespace.Remove();
+				foreach(var obj in resultText) obj.Destroy();
+				resultText.Clear();
 
-					if(act.raiseKeyCode)
-						SimulatedInput.StartKeystroke(act.keyCodeIfNotUnicode);
-					else SimulatedInput.ReleaseKeystroke(act.keyCodeIfNotUnicode);
-				}}),
-		], new(.5f,.1f,.9f,.6f)));
+				// I love juggling
+				var layout = wordsHolder.Layout.Value;
+				layout.Remove();
+				wordsHolder.Destroy();
+				UIChildren.Add(wordsHolder = new());
+				wordsHolder.Layout.Value = layout;
+			}),
+		], Menus.MainPlusAuxShape));
 	}
 
 	[OnFrameUpdate]
@@ -84,10 +89,18 @@ public class MoonshineMenu : UIElement
 
 		actions.Clear();
 		foreach(var w in sentence)
+			commandsState.NextWord(w, actions);
+		commandsState.WordsRanOut(actions);
+
+		whitespace.Remove();
+		wordsHolder.UIChildren.Add(whitespace);
+		foreach(var obj in resultText) obj.Destroy();
+			resultText.Clear();
+		foreach (var word in VoiceCommands.CommandsToString(actions).Split(" "))
 		{
-			// parse commands here
-			actions.Add((w, SimulatedInput.Keycodes.Backspace, false));
-			actions.Add((" ", SimulatedInput.Keycodes.Backspace, false));
+			var wordd = new TextBox(word){Scale = 1, BackgroundColor = Menus.backgrDisabled, TextColor = Menus.foregrDisabled};
+			wordsHolder.UIChildren.Add(wordd);
+			resultText.Add(wordd);
 		}
 	}
 
@@ -98,8 +111,11 @@ public class MoonshineMenu : UIElement
 
 	protected override void OnDestroyed()
 	{
-		if(MoonshineListener.FinishedLoading)
+		if(MoonshineListener.FinishedLoading && MoonshineListener.Recording)
+		{
 			MoonshineListener.StopListen();
+			System.Console.WriteLine("stop listen");
+		}
 	}
 
 	void ParseSentence(string text)
