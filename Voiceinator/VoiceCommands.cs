@@ -20,6 +20,13 @@ public class VoiceCommands
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
+		addPunct(["equals"], "=");
+		addPunct(["larger", "greater"], ">");
+		addPunct(["smaller", "lesser"], "<");
+		addPunct(["plus"], "+");
+		addPunct(["minus"], "-");
+		addPunct(["slash", "divide"], "/");
+		addPunct(["multiply", "times"], "*");
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", false);
 		addPunct(["unquote"], "\"");
 		addComm(["whiteline", "enter", "white"], (owner, args, output, forceEnd) => 
@@ -29,71 +36,105 @@ public class VoiceCommands
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			output.Add(new(SimulatedInput.Keycodes.Shift, true)); 
 			return true;});
+		addComm(["space"], (owner, args, output, forceEnd) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(" "));
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
 		addComm(["send", "sand"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			return true;});
 		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
-		string[] formatAliases = ["caps", "capitals", "format"];
-		addComm(formatAliases, (owner, args, output, forceEnd) =>
-		{
-			if(!forceEnd)
-				return false;
-			
-			int format = 0; // i am not making an entire enum for this
-			bool firstWordSkipped = false;
-			foreach(var arg in args)
-			{
-				if(arg.Type != OutputAction.ActType.Word)
-				{
-					output.Add(arg);
-					continue;
-				}
-				
-				switch(format)
-				{
-					default:
-					switch(arg.AsUnicode)
-					{
-						default:
-						if(firstWordSkipped)
-							output.Add(arg);
-						else firstWordSkipped = true;
-						break;
-						case "fool":
-						case "full":
-						case "upper":
-						format = 1;
-						break;
-						case "title":
-						format = 2;
-						break;
-					}
-					break;
-					case 1: // uppercase
-					output.Add(new(arg.AsUnicode.ToUpper()));
-					break;
-					case 2: // title
-					output.Add(new(arg.AsUnicode.Substring(0,1).ToUpper()));
-					if(arg.AsUnicode.Length > 1)
-					{
-						output.Add(new(OutputAction.ActType.NoSpace));
-						output.Add(new(arg.AsUnicode.Substring(1)));
-					}
-					break;
-				}
-			}
-
-			return true;
-		});
 		
+		addFormat(["upper", "caps"], (s, o) => o.Add(new(s.ToUpper())));
+		addFormat(["title"], (s, output) =>
+		{
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		});
+		addFormat(["concatenate"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(s));
+		}, (s, output) => output.Add(new(s)));
+
+		addFormat(["pascal"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		}, (s, output) =>
+		{
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		});
+
+		addFormat(["camel"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		}, (s, output) => output.Add(new(s)));
+
 		allCommands = commands.AsReadOnly();
 
 		void addComm(string[] aliases, Command comm)
 		{
 			foreach(var s in aliases)
 			commands.Add(s, comm);
+		}
+
+		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null)
+		{
+			addComm(aliases, (owner, args, output, forceEnd) =>
+			{
+				if(!forceEnd)
+					return false;
+
+				bool firstWordSkipped = false;
+				bool first = true;
+				foreach(var arg in args)
+				{
+					if(arg.Type != OutputAction.ActType.Word)
+					{
+						output.Add(arg);
+						continue;
+					}
+
+					if(firstWordSkipped)
+					{
+						if(onFirst != null && first)
+						{
+							first = false;
+							onFirst(arg.AsUnicode!, output);
+						}
+						else onWord(arg.AsUnicode!, output);
+					}
+					else firstWordSkipped = true;
+				}
+
+				return true;
+			});
 		}
 
 		void addPunct(string[] names, string form, bool before = true)
