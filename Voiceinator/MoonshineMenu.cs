@@ -37,23 +37,30 @@ public class MoonshineMenu : UIElement
 
 		owner.SetMenu(new(owner, [
 			new("Cancel", a => a.ClearMenus()),
-			new("Send", a => VoiceCommands.RunCommands(actions)),
-			new("Clear", a => {
-				sentence.Clear();
-				actions.Clear();
-				currentSentence.Clear();
-				whitespace.Remove();
-				foreach(var obj in resultText) obj.Destroy();
-				resultText.Clear();
-
-				// I love juggling
-				var layout = wordsHolder.Layout.Value;
-				layout.Remove();
-				wordsHolder.Destroy();
-				UIChildren.Add(wordsHolder = new());
-				wordsHolder.Layout.Value = layout;
+			new("Send", a => {
+				VoiceCommands.RunCommands(actions);
+				ClearMenus();
 			}),
+			new("Send (no clear)", a => VoiceCommands.RunCommands(actions)),
+			new("Clear", a => ClearMenus()),
 		], Menus.MainPlusAuxShape));
+	}
+
+	void ClearMenus()
+	{
+		sentence.Clear();
+		actions.Clear();
+		currentSentence.Clear();
+		whitespace.Remove();
+		foreach(var obj in resultText) obj.Destroy();
+		resultText.Clear();
+
+		// I love juggling
+		var layout = wordsHolder.Layout.Value;
+		layout.Remove();
+		wordsHolder.Destroy();
+		UIChildren.Add(wordsHolder = new());
+		wordsHolder.Layout.Value = layout;
 	}
 
 	[OnFrameUpdate]

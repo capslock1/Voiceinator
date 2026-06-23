@@ -2,22 +2,26 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
+using System.Threading;
 
 namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] autoAliases = ["auto", "otto", "arto"];
+	static readonly string[] autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph"];
 	static readonly ReadOnlyDictionary<string, Command> allCommands;
 	static VoiceCommands()
 	{
 		Dictionary<string, Command> commands = new();
 
 		addPunct(["period"], ".");
-		addPunct(["comma", "come", "con"], ",");
-		addPunct(["exclamation", "exclaim", "exclaimed"], "!");
+		addPunct(["comma", "come", "con", "karma"], ",");
+		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled"], "!");
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
+		addPunct(["colon"], ":");
+		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", false);
+		addPunct(["unquote"], "\"");
 		addComm(["whiteline", "enter", "white"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Shift, false)); 
@@ -25,18 +29,61 @@ public class VoiceCommands
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			output.Add(new(SimulatedInput.Keycodes.Shift, true)); 
 			return true;});
-		addComm(["send"], (owner, args, output, forceEnd) => 
+		addComm(["send", "sand"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			return true;});
 		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
-		addComm(["caps", "capitals"], (owner, args, output, forceEnd) =>
+		string[] formatAliases = ["caps", "capitals", "format"];
+		addComm(formatAliases, (owner, args, output, forceEnd) =>
 		{
 			if(!forceEnd)
 				return false;
 			
-			// do something
+			int format = 0; // i am not making an entire enum for this
+			bool firstWordSkipped = false;
+			foreach(var arg in args)
+			{
+				if(arg.Type != OutputAction.ActType.Word)
+				{
+					output.Add(arg);
+					continue;
+				}
+				
+				switch(format)
+				{
+					default:
+					switch(arg.AsUnicode)
+					{
+						default:
+						if(firstWordSkipped)
+							output.Add(arg);
+						else firstWordSkipped = true;
+						break;
+						case "fool":
+						case "full":
+						case "upper":
+						format = 1;
+						break;
+						case "title":
+						format = 2;
+						break;
+					}
+					break;
+					case 1: // uppercase
+					output.Add(new(arg.AsUnicode.ToUpper()));
+					break;
+					case 2: // title
+					output.Add(new(arg.AsUnicode.Substring(0,1).ToUpper()));
+					if(arg.AsUnicode.Length > 1)
+					{
+						output.Add(new(OutputAction.ActType.NoSpace));
+						output.Add(new(arg.AsUnicode.Substring(1)));
+					}
+					break;
+				}
+			}
 
 			return true;
 		});
@@ -49,7 +96,7 @@ public class VoiceCommands
 			commands.Add(s, comm);
 		}
 
-		void addPunct(string[] names, string form)
+		void addPunct(string[] names, string form, bool before = true)
 		{
 			foreach(var name in names)
 				commands.Add(name, (owner, args, output, forceEnd) =>
@@ -60,8 +107,9 @@ public class VoiceCommands
 							output.Add(word);
 						else
 						{
-							output.Add(new(OutputAction.ActType.NoSpace));
+							if(before) output.Add(new(OutputAction.ActType.NoSpace));
 							output.Add(new(form));
+							if(!before) output.Add(new(OutputAction.ActType.NoSpace));
 						}
 					}
 					return true;
@@ -99,6 +147,7 @@ public class VoiceCommands
 				if(act.RaiseKey)
 					SimulatedInput.StartKeystroke(act.AsKeycode);
 				else SimulatedInput.ReleaseKeystroke(act.AsKeycode);
+				Thread.Sleep(1);
 				break;
 
 				case OutputAction.ActType.NoSpace:
@@ -153,6 +202,12 @@ public class VoiceCommands
 
 		if(autoAliases.Contains(word))
 		{
+			if(args.Count == 0 && inCommand)
+			{
+				commandStack.TryPop(out _);
+				output.Add(new(word));
+				return;
+			}
 			commandStack.Push(new());
 			return;
 		}

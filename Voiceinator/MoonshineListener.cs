@@ -92,23 +92,27 @@ my_cool_transcriber.add_listener(my_cool_listener)
 
 	public static void StartListen()
 	{
-		using var _ = Py.GIL();
 		lock(transcriber)
+		{
+			using var _ = Py.GIL();
 			transcriber.start();
-		System.Console.WriteLine( " here");
-		Recorder.DataAvailable += OnWave;
-		Recorder.StartRecording();
-		recording = true;
+			System.Console.WriteLine( " here");
+			Recorder.DataAvailable += OnWave;
+			Recorder.StartRecording();
+			recording = true;
+		}
 	}
 
 	public static void StopListen()
 	{
-		using var _ = Py.GIL();
 		lock(transcriber)
+		{
+			using var _ = Py.GIL();
 			transcriber.stop();
-		Recorder.DataAvailable -= OnWave;
-		Recorder.StopRecording();
-		recording = false;
+			Recorder.DataAvailable -= OnWave;
+			Recorder.StopRecording();
+			recording = false;
+		}
 	}
 
 	unsafe static void OnWave(object? sender, WaveInEventArgs args)
@@ -122,11 +126,14 @@ my_cool_transcriber.add_listener(my_cool_listener)
 				var checkMag = new Span<float>(point, args.BytesRecorded / sizeof(float));
 				for(int i = 0; i<checkMag.Length; i++)
 				{
-					ref float f = ref checkMag[i];
+					float f = checkMag[i];
 					list.Append(f.ToPython());
 				}
 			}
-			transcriber.add_audio(list, 16000);
+			try
+			{
+				transcriber.add_audio(list, 16000);
+			}catch{}
 		}
 	}
 
