@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using OpenTK.Core.Native;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
@@ -14,10 +15,10 @@ public class MoonshineMenu : UIElement
 {
 	UIElement wordsHolder = new();
 	UIElement whitespace = new(new(0,0,1,0.01f));
-	List<TextBox> resultText = new();
-	List<TextBox> currentSentence = new();
+	List<UIElement> resultText = new();
 	UIElement? waitingForMoonshine;
 	List<string> sentence = new();
+	int currentlyAddingSentenceCount = 0;
 	List<VoiceCommands.OutputAction> actions = new();
 	VoiceCommands commandsState = new();
 
@@ -50,7 +51,6 @@ public class MoonshineMenu : UIElement
 	{
 		sentence.Clear();
 		actions.Clear();
-		currentSentence.Clear();
 		whitespace.Remove();
 		foreach(var obj in resultText) obj.Destroy();
 		resultText.Clear();
@@ -90,24 +90,45 @@ public class MoonshineMenu : UIElement
 			break;
 			case MoonshineListener.SentenceEventType.SentenceFinished:
 			ParseSentence(t.Item2);
-			currentSentence.Clear();
+			currentlyAddingSentenceCount = 0;
 			break;
 		}
 
+		UpdateDisplay();
+	}
+
+	void UpdateDisplay()
+	{		
 		actions.Clear();
 		foreach(var w in sentence)
 			commandsState.NextWord(w, actions);
 		commandsState.WordsRanOut(actions);
 
 		whitespace.Remove();
-		wordsHolder.UIChildren.Add(whitespace);
 		foreach(var obj in resultText) obj.Destroy();
-			resultText.Clear();
-		foreach (var word in VoiceCommands.CommandsToString(actions).Split(" "))
+		resultText.Clear();
+
+		for(int i = wordsHolder.UIChildren.Count-1; i > sentence.Count; i--)
+			wordsHolder.UIChildren.RemoveByIndex(i);
+		for(int i = 0; i<sentence.Count; i++)
 		{
-			var wordd = new TextBox(word){Scale = 1, BackgroundColor = Menus.backgrDisabled, TextColor = Menus.foregrDisabled};
-			wordsHolder.UIChildren.Add(wordd);
-			resultText.Add(wordd);
+			if(i >= wordsHolder.UIChildren.Count)
+				wordsHolder.UIChildren.Add(new TextBox(sentence[i]){Scale = 1, BackgroundColor = Menus.backgrDisabled, TextColor = Menus.foregrDisabled});
+			else (wordsHolder.UIChildren.GetByIndex(i) as TextBox)?.Text = sentence[i];
+		}
+
+		wordsHolder.UIChildren.Add(whitespace);
+		foreach (var line in VoiceCommands.CommandsToString(actions).Split('\n'))
+		{
+			foreach (var word in line.Split(' '))
+			{
+				var wordd = new TextBox(word){Scale = 1, BackgroundColor = Menus.backgrDisabled, TextColor = Menus.foregrDisabled};
+				wordsHolder.UIChildren.Add(wordd);
+				resultText.Add(wordd);
+			}
+			UIElement white = new(new(0,0,1,0));
+			wordsHolder.UIChildren.Add(white);
+			resultText.Add(white);
 		}
 	}
 
@@ -127,11 +148,9 @@ public class MoonshineMenu : UIElement
 
 	void ParseSentence(string text)
 	{
-		if(currentSentence.Count > 0)
-			sentence.RemoveRange(sentence.Count - currentSentence.Count, currentSentence.Count);
-		foreach(var j in currentSentence)
-			j.Destroy();
-		currentSentence.Clear();
+		if(currentlyAddingSentenceCount > 0)
+			sentence.RemoveRange(sentence.Count - currentlyAddingSentenceCount, currentlyAddingSentenceCount);
+		currentlyAddingSentenceCount = 0;
 
 		var words = text.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		foreach(var word in words)
@@ -139,10 +158,8 @@ public class MoonshineMenu : UIElement
 			var trueWord = RemovePunct(word.ToLower());
 			if(string.IsNullOrEmpty(trueWord)) continue;
 
-			var n = new TextBox(trueWord, Menus.foregrEnabled, Menus.backgrDisabled){Scale = 1};
-			wordsHolder.UIChildren.Add(n);
-			currentSentence.Add(n);
 			sentence.Add(trueWord);
+			currentlyAddingSentenceCount++;
 		}
 	}
 

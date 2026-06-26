@@ -29,13 +29,7 @@ public class VoiceCommands
 		addPunct(["multiply", "times"], "*");
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", false);
 		addPunct(["unquote"], "\"");
-		addComm(["whiteline", "enter", "white"], (owner, args, output, forceEnd) => 
-		{
-			output.Add(new(SimulatedInput.Keycodes.Shift, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
-			output.Add(new(SimulatedInput.Keycodes.Shift, true)); 
-			return true;});
+		addPunct(["line", "white"], "\n", false);
 		addComm(["space"], (owner, args, output, forceEnd) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
@@ -43,7 +37,12 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			return true;
 		});
-		addComm(["send", "sand"], (owner, args, output, forceEnd) => 
+		addComm(["nospace"], (owner, args, output, forceEnd) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
+		addComm(["send", "sand", "enter"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
