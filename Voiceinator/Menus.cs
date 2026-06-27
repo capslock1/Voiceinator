@@ -8,6 +8,8 @@ public static class Menus
     public static readonly Box2 MainMenuShape = new(0.3f,0.3f,0.7f,0.7f);
     public static readonly Box2 MainPlusAuxShape = new(.1f,.1f,.5f,.5f);
     public static readonly Box2 AuxMenuShape = new(.5f,.5f,.9f,.9f);
+    public static readonly Box2 MainMenuShapeLow = new(0.05f,0.05f,0.45f,0.45f);
+    public static readonly Box2 AuxMenuShapeLow = new(.55f,.05f,.95f,.45f);
 	
     public static readonly Color4<Rgba> backgrDisabled = new(0,0,0,0.5f);
     public static readonly Color4<Rgba> backgrEnabled = new(0,0.7f,0,1f);
@@ -164,10 +166,10 @@ public static class Menus
 		], MainMenuShape));
 	}
 
-    public static MenuItem[] AlphabetKeyboard(bool uppercase, bool keyboardHalf, Action<char>? onSelectAction = null)
+    public static MenuItem[] AlphabetKeyboard(bool uppercase, bool keyboardHalf, Action<char>? onSelectAction = null, MenuItem? middleButton = null)
     {
         var butts = new MenuItem[14];
-        butts[0] = new("Close", a => a.ClearMenus());
+        butts[0] = middleButton ?? new("Close", a => a.ClearMenus());
         int start = uppercase ? 'A' : 'a';
         for(int i = start; i<start+26; i+=2)
         {

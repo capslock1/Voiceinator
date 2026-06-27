@@ -36,15 +36,29 @@ public class MoonshineMenu : UIElement
 		};
 		UIChildren.Add(wordsHolder);
 
-		owner.SetMenu(new(owner, [
-			new("Cancel", a => a.ClearMenus()),
-			new("Send", a => {
-				VoiceCommands.RunCommands(actions);
-				ClearMenus();
-			}),
-			new("Send (no clear)", a => VoiceCommands.RunCommands(actions)),
-			new("Clear", a => ClearMenus()),
-		], Menus.MainPlusAuxShape));
+		SetControllerMenus(false, false, false);
+
+		void SetControllerMenus(bool keyboard, bool swap, bool append)
+		{
+			owner.SetMenu(new(owner, [
+				new("Cancel", a => a.ClearMenus()),
+				new("Send", a => {
+					VoiceCommands.RunCommands(actions);
+					ClearMenus();
+				}),
+				new("Send (no clear)", a => VoiceCommands.RunCommands(actions)),
+				new("Clear", a => ClearMenus()),
+				keyboard ? 
+				new("Symbols", a => SetControllerMenus(!keyboard, swap, append)) :
+				new("Keyboard", a => SetControllerMenus(!keyboard, swap, append)),
+				append ?
+				new("Appending", a => SetControllerMenus(keyboard, swap, !append)) :
+				new("Replacing", a => SetControllerMenus(keyboard, swap, !append))
+			], Menus.MainMenuShapeLow), 
+			keyboard ? 
+			new(owner, Menus.AlphabetKeyboard(false, swap, c => {}, new("Swap", a => SetControllerMenus(keyboard, !swap, append))), Menus.AuxMenuShapeLow) : 
+			new(owner, [new("Swap", a => SetControllerMenus(keyboard, !swap, append))], Menus.AuxMenuShapeLow));
+		}
 	}
 
 	void ClearMenus()
@@ -108,7 +122,7 @@ public class MoonshineMenu : UIElement
 		foreach(var obj in resultText) obj.Destroy();
 		resultText.Clear();
 
-		for(int i = wordsHolder.UIChildren.Count-1; i > sentence.Count; i--)
+		for(int i = wordsHolder.UIChildren.Count-1; i >= sentence.Count; i--)
 			wordsHolder.UIChildren.RemoveByIndex(i);
 		for(int i = 0; i<sentence.Count; i++)
 		{
@@ -149,7 +163,7 @@ public class MoonshineMenu : UIElement
 	void ParseSentence(string text)
 	{
 		if(currentlyAddingSentenceCount > 0)
-			sentence.RemoveRange(sentence.Count - currentlyAddingSentenceCount, currentlyAddingSentenceCount);
+			sentence.RemoveRange(int.Max(0, sentence.Count - currentlyAddingSentenceCount), int.Min(currentlyAddingSentenceCount, sentence.Count));
 		currentlyAddingSentenceCount = 0;
 
 		var words = text.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

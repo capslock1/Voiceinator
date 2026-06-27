@@ -16,6 +16,7 @@ public class ControllerListener : UIElement
 
     Vector2 floatMousePos;
     Vector2 floatScrollPos;
+	bool controlHeldNonMoon = false;
 
     ControllerMenu? mainMenu;
     ControllerMenu? auxMenu;
@@ -75,6 +76,30 @@ public class ControllerListener : UIElement
 			ClearMenus();
 			moonMenu ??= new(this);
 			UIChildren.Add(moonMenu);
+		}
+
+		if(moonMenu == null)
+		{
+			if (joy.IsButtonPressed((int)ButtonMap.DpadU)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow);
+			if (joy.IsButtonPressed((int)ButtonMap.DpadL)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow);
+			if (joy.IsButtonPressed((int)ButtonMap.DpadD)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.DownArrow);
+			if (joy.IsButtonPressed((int)ButtonMap.DpadR)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.RightArrow);
+			
+			if(joy.IsButtonPressed((int)ButtonMap.Top))
+			{
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				controlHeldNonMoon = true;
+			}
+			if(joy.IsButtonReleased((int)ButtonMap.Top))
+			{
+				controlHeldNonMoon = false;
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}
+		}
+		else if (controlHeldNonMoon)
+		{
+			controlHeldNonMoon = false;
+			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 		}
 
         if(mainMenu == null && moonMenu == null)
@@ -156,6 +181,7 @@ public class ControllerListener : UIElement
             SimulatedInput.Click(MouseButton.Right);
         if(joy.IsButtonReleased((int)ButtonMap.Right))
             SimulatedInput.Unclick(MouseButton.Right);
+
     }
 
     // protected override UIElementSize GetSizeConstraints()
