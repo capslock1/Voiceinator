@@ -23,6 +23,7 @@ public static class Menus
                 new("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
                 new("Keystroke", a => SetKeystroke(false, false, false, false, false, SimulatedInput.Keycodes.Backspace, a)),
                 new("Quick Keystrokes", a => SetQuickKeystrokes(a)),
+				new("Wordle", a => a.UIChildren.Add(new WordleSolver(a)))
             ], MainMenuShape);
     }
 

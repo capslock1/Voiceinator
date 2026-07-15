@@ -126,7 +126,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 				var checkMag = new Span<float>(point, args.BytesRecorded / sizeof(float));
 				for(int i = 0; i<checkMag.Length; i++)
 				{
-					float f = checkMag[i];
+					float f = checkMag[i] * 5;
 					list.Append(f.ToPython());
 				}
 			}

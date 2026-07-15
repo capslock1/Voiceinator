@@ -42,7 +42,7 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			return true;
 		});
-		addComm(["send", "sand", "enter"], (owner, args, output, forceEnd) => 
+		addComm(["send", "sand", "enter", "entry", "enterprise"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
@@ -64,8 +64,20 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s));
 		}, (s, output) => output.Add(new(s)));
+		addFormat(["sentence"], (s, output) =>
+		{
+			output.Add(new(s));
+		}, (s, output) =>
+		{
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		});
 
-		addFormat(["pascal"], (s, output) =>
+		addFormat(["pascal", "public"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s.Substring(0,1).ToUpper()));
@@ -84,7 +96,7 @@ public class VoiceCommands
 			}
 		});
 
-		addFormat(["camel"], (s, output) =>
+		addFormat(["camel", "protected"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s.Substring(0,1).ToUpper()));
@@ -92,6 +104,28 @@ public class VoiceCommands
 			{
 				output.Add(new(OutputAction.ActType.NoSpace));
 				output.Add(new(s.Substring(1)));
+			}
+		}, (s, output) => output.Add(new(s)));
+		
+		addFormat(["private"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(s.Substring(0,1).ToUpper()));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s.Substring(1)));
+			}
+		}, (s, output) => output.Add(new("_"+s)));
+		
+		addFormat(["snake"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("_"));
+			if(s.Length > 1)
+			{
+				output.Add(new(OutputAction.ActType.NoSpace));
+				output.Add(new(s));
 			}
 		}, (s, output) => output.Add(new(s)));
 

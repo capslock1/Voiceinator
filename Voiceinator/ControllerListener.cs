@@ -9,7 +9,7 @@ namespace Voiceinator;
 
 public class ControllerListener : UIElement
 {
-    public static float Deadzone = 0.15f;
+    public static float Deadzone = 0.3f;
     public static float MoveSensitivity = 50;
     public static float ScrollSensitivity = 12.5f;
     public static float ScrollDirectionDeadzone = 0.4f;
@@ -133,7 +133,8 @@ public class ControllerListener : UIElement
         }
         if(moveMag > Deadzone)
         {
-            axis1 *= moveMag;
+            axis1 *= moveMag - Deadzone;
+			axis1 /= 1 - Deadzone;
             axis1 *= MoveSensitivity;
             floatMousePos += axis1;
             Vector2i intMousePos = (Vector2i)floatMousePos;

@@ -12,6 +12,7 @@ using OpenTK.Windowing.Desktop;
 
 public class Program : ISlopModEvents
 {
+	public static Windo? MainWindow;
 	public static void Main()
 	{
 		MainContext.Main();
@@ -39,6 +40,7 @@ public class Program : ISlopModEvents
 		Windo w = Windo.Create(new(new(512, 512), Title: "Voiceinator", TransparentFrameBuffer:true, Border: OpenTK.Windowing.Common.WindowBorder.Hidden));
 		w.CenterWindow();
 		w.Scene = mainScene;
+		MainWindow = w;
 		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
 		w.Closing += c =>
 		{
