@@ -77,7 +77,18 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
     {
         FinishPreviousFrameExecution();
         base.OnUpdateFrame(args);
-        Context?.MakeCurrent();
+        while (true)
+        {
+            try
+            {
+                Context?.MakeCurrent();
+                break;
+            }
+            catch
+            {
+                Thread.Sleep(5000);
+            }
+        }
         
         GPUResource.ClearLostResources();
 

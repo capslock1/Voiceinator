@@ -13,6 +13,7 @@ public class VoiceCommands
 	static VoiceCommands()
 	{
 		Dictionary<string, Command> commands = new();
+		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
 
 		addPunct(["period"], ".");
 		addPunct(["comma", "come", "con", "karma"], ",");
@@ -20,34 +21,25 @@ public class VoiceCommands
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
-		addPunct(["equals"], "=");
-		addPunct(["larger", "greater"], ">");
-		addPunct(["smaller", "lesser"], "<");
-		addPunct(["plus"], "+");
-		addPunct(["minus"], "-");
-		addPunct(["slash", "divide"], "/");
-		addPunct(["multiply", "times"], "*");
-		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", false);
+
+		addPunct(["equals"], "=", true, true);
+		addPunct(["larger", "greater"], ">", true, true);
+		addPunct(["smaller", "lesser"], "<", true, true);
+		addPunct(["plus"], "+", true, true);
+		addPunct(["minus"], "-", true, true);
+		addPunct(["slash", "divide"], "/", true, true);
+		addPunct(["multiply", "times"], "*", true, true);
+		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", true, false);
 		addPunct(["unquote"], "\"");
-		addPunct(["line", "white"], "\n", false);
-		addComm(["space"], (owner, args, output, forceEnd) =>
-		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(" "));
-			output.Add(new(OutputAction.ActType.NoSpace));
-			return true;
-		});
-		addComm(["nospace"], (owner, args, output, forceEnd) =>
-		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			return true;
-		});
+		addPunct(["line", "white"], "\n", false, false);
+		addPunct(["space"], " ", false, false);
+		addPunct(["nospace"], "", false, false);
 		addComm(["send", "sand", "enter", "entry", "enterprise"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
-			return true;});
-		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
+			return true;
+		});
 		
 		addFormat(["upper", "caps"], (s, o) => o.Add(new(s.ToUpper())));
 		addFormat(["title"], (s, output) =>
@@ -96,7 +88,7 @@ public class VoiceCommands
 			}
 		});
 
-		addFormat(["camel", "protected"], (s, output) =>
+		addFormat(["camel", "protected", "local"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s.Substring(0,1).ToUpper()));
@@ -129,6 +121,49 @@ public class VoiceCommands
 			}
 		}, (s, output) => output.Add(new(s)));
 
+		addFormat(["act", "play"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("*"+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("*"));
+			});
+		addFormat(["string"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("\""+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("\""));
+			});
+		addFormat(["spoiler"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("||"+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("||"));
+			});
+		addFormat(["parentheses", "parenthesis"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("("+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(")"));
+			});
+		addFormat(["brackets"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("{"+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("}"));
+			});
+		addFormat(["index"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("["+s)),
+		output => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new("]"));
+			});
+
 		allCommands = commands.AsReadOnly();
 
 		void addComm(string[] aliases, Command comm)
@@ -137,7 +172,7 @@ public class VoiceCommands
 			commands.Add(s, comm);
 		}
 
-		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null)
+		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null, Action<List<OutputAction>>? onLast = null)
 		{
 			addComm(aliases, (owner, args, output, forceEnd) =>
 			{
@@ -165,12 +200,13 @@ public class VoiceCommands
 					}
 					else firstWordSkipped = true;
 				}
+				onLast?.Invoke(output);
 
 				return true;
 			});
 		}
 
-		void addPunct(string[] names, string form, bool before = true)
+		void addPunct(string[] names, string form, bool spaceBefore = false, bool spaceAfter = true)
 		{
 			foreach(var name in names)
 				commands.Add(name, (owner, args, output, forceEnd) =>
@@ -181,9 +217,9 @@ public class VoiceCommands
 							output.Add(word);
 						else
 						{
-							if(before) output.Add(new(OutputAction.ActType.NoSpace));
+							if(!spaceBefore) output.Add(new(OutputAction.ActType.NoSpace));
 							output.Add(new(form));
-							if(!before) output.Add(new(OutputAction.ActType.NoSpace));
+							if(!spaceAfter) output.Add(new(OutputAction.ActType.NoSpace));
 						}
 					}
 					return true;

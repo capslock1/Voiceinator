@@ -156,6 +156,19 @@ public static class Menus
 				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+21);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
+			new("ctrl+z", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+25);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			new("ctrl+sh+z", _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.A+25);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+			}),
+			new("enter",  _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
 			new("Screenie", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Windows);
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);

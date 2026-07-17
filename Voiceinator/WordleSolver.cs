@@ -37,7 +37,7 @@ public class WordleSolver : UIElement
 		listener.SetMenu(
 		new(listener,
 			[
-                new("Close", a => {a.ClearMenus(); Destroy();}),
+                new("Swap chars", a => SetMenus(!keyboardHalf, cancel, a)),
 				new("Gray", a => _enteredLetters[_indexSelected].BackgroundColor = Color4.Black),
 				new("Yellow", a => _enteredLetters[_indexSelected].BackgroundColor = Color4.Orange),
 				new("Green", a => _enteredLetters[_indexSelected].BackgroundColor = Color4.Green),
@@ -47,7 +47,7 @@ public class WordleSolver : UIElement
 			Menus.MainMenuShapeLow), 
 		new(listener,
 			Menus.AlphabetKeyboard(false, keyboardHalf, a => {_enteredLetters[_indexSelected].Text = $"{a}"; CrementIndex(true);}, 
-                new("Swap chars", a => SetMenus(!keyboardHalf, cancel, a))),
+                new("Close", a => {a.ClearMenus(); Destroy();})),
 			Menus.AuxMenuShapeLow));
 	}
 
