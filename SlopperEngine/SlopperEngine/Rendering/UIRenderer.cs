@@ -20,12 +20,14 @@ namespace SlopperEngine.Rendering;
 public class UIRenderer : SceneRenderer
 {
     public FrameBuffer Buffer { get; private set; } = new(400, 300);
+    public bool Rerender = true;
 
     readonly List<(Box2 shape, Material mat, Box2 scissor)> _UIElementRenderQueue = [];
     readonly ScreenspaceQuadMesh _drawMesh = new(default);
     Vector2i _screenSize = (400, 300);
 
     Vector2 _previousMousePosition;
+    bool _renderedLastFrame; 
 
     public UIRenderer()
     {
@@ -40,6 +42,31 @@ public class UIRenderer : SceneRenderer
 
         ShapeUpdater shapeUpdater = new(this);
         Scene!.GetDataContainerEnumerable<UIRootUpdate>().Enumerate(ref shapeUpdater);
+
+        bool scissorActive = false;
+        Box2 viewport = new(default, _screenSize);
+
+        RenderUpdater renderUpdater = new(this);
+        Scene!.GetDataContainerEnumerable<UIRootUpdate>().Enumerate(ref renderUpdater);
+
+        if(_UIElementRenderQueue.Count == 0)
+        {
+            Rerender = _renderedLastFrame;
+            if(!_renderedLastFrame)
+            {
+                // System.Console.WriteLine("not drawing");
+                return;
+            }
+            _renderedLastFrame = false;
+        }
+        else
+        {
+            _renderedLastFrame = true;
+            Rerender = true;
+        }
+
+        // System.Console.WriteLine("drawing");
+        
         Buffer.Use();
         globals.Use();
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
@@ -48,12 +75,6 @@ public class UIRenderer : SceneRenderer
         GL.Enable(EnableCap.Blend);
         GL.Disable(EnableCap.ScissorTest);
         GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
-        bool scissorActive = false;
-        Box2 viewport = new(default, _screenSize);
-
-        RenderUpdater renderUpdater = new(this);
-        Scene!.GetDataContainerEnumerable<UIRootUpdate>().Enumerate(ref renderUpdater);
 
         Vector2 pixelFix = -0.25f * GetPixelScale();
         foreach (var (shape, mat, scissor) in _UIElementRenderQueue)

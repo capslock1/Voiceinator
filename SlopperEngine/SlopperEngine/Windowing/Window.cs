@@ -11,6 +11,7 @@ using SlopperEngine.Core.Serialization;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core.Collections;
 using System.Collections.Generic;
+using SlopperEngine.Rendering;
 
 namespace SlopperEngine.Windowing;
 
@@ -40,6 +41,8 @@ public class Window : NativeWindow, ISerializableFromKey<WindowSettings>
         if (WindowTexture == null)
             return;
         if (Context == null)
+            return;
+        if ((Scene?.SceneRenderer as UIRenderer)?.Rerender is false)
             return;
 
         Context.MakeCurrent();

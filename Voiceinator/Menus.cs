@@ -169,6 +169,12 @@ public static class Menus
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}),
 			new("enter",  _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Enter)),
+			new("tab",  _ => SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Tab)),
+			new("shift tab",  _ => {
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+				SimulatedInput.SendSpecial(SimulatedInput.Keycodes.Tab);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+			}),
 			new("Screenie", _ => {
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Windows);
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
