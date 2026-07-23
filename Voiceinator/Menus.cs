@@ -1,5 +1,6 @@
 using System;
 using OpenTK.Mathematics;
+using SlopperEngine.UI.Base;
 
 namespace Voiceinator;
 
@@ -23,7 +24,11 @@ public static class Menus
                 new("Keyboard", a => SetKeyboard(false, false, SelectedKeys.Alphabet, a)),
                 new("Keystroke", a => SetKeystroke(false, false, false, false, false, SimulatedInput.Keycodes.Backspace, a)),
                 new("Quick Keystrokes", a => SetQuickKeystrokes(a)),
-				new("Wordle", a => a.UIChildren.Add(new WordleSolver(a)))
+				new("Wordle", a => a.UIChildren.Add(new WordleSolver(a))),
+				new("Disable program", a => {
+					(a.Parent as UIElement).UIChildren.Add(new DisabledControllerListener());
+					a.Destroy();
+				})
             ], MainMenuShape);
     }
 

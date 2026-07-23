@@ -56,6 +56,11 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s));
 		}, (s, output) => output.Add(new(s)));
+		addFormat(["spell"], (s, output) =>
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(spellingFirstCharacter(s)));
+		}, (s, output) => output.Add(new(spellingFirstCharacter(s))));
 		addFormat(["sentence"], (s, output) =>
 		{
 			output.Add(new(s));
@@ -225,6 +230,26 @@ public class VoiceCommands
 					return true;
 				});
 		}
+
+		string spellingFirstCharacter(string word)
+		{
+			if(word.Length < 1) return "";
+			string result = word.ToLower() switch
+			{
+				"see" => "c",
+				"sea" => "c",
+				"eye" => "i",
+				"jay" => "j",
+				"okay"=> "k",
+				"and" => "n",
+				"oh" => "o",
+				"are" => "r",
+				"you" => "u",
+				"why" => "y",
+				_ => word.Substring(0, 1),
+			};
+			return char.IsUpper(word[0]) ? result.ToUpper() : result; 
+		} 
 	}
 
 	static Command GetCommand(string name)

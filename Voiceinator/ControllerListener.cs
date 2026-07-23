@@ -9,7 +9,7 @@ namespace Voiceinator;
 
 public class ControllerListener : UIElement
 {
-    public static float Deadzone = 0.3f;
+    public static float Deadzone = 0.2f;
     public static float MoveSensitivity = 50;
     public static float ScrollSensitivity = 12.5f;
     public static float ScrollDirectionDeadzone = 0.4f;

@@ -3,6 +3,7 @@ using System;
 using System.Threading;
 using NAudio.Wave;
 using System.Collections.Concurrent;
+using NAudio.CoreAudioApi;
 
 namespace Voiceinator;
 
@@ -28,15 +29,27 @@ class MoonshineListener
 		new Thread(Init){IsBackground = true}.Start();
 	}
 
-	static WaveInEvent Recorder;
+	public static IWaveIn Recorder;
 	static dynamic? transcriber;
+	const int SampleFrequency = 41000;
 
 	static MoonshineListener()
 	{
+		// MMDeviceEnumerator enumerator = new MMDeviceEnumerator();
+		// var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);            
+		// foreach (var device in devices)
+		// {
+		// 	System.Console.WriteLine(device.FriendlyName);
+		// 	System.Console.WriteLine(device.DeviceTopology.DeviceId);
+		// 	System.Console.WriteLine(device.InstanceId);
+		// 	WasapiCapture g = new(device);
+		// 	g.WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(41000, 1);
+		// 	g.DataAvailable += OnWave;
+		// }
 		Recorder = new WaveInEvent
 		{
 			DeviceNumber = 0, // indicates which microphone to use
-			WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(16000, 1),
+			WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(SampleFrequency, 1),
 			BufferMilliseconds = 100
 		};
 	}
@@ -132,7 +145,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 			}
 			try
 			{
-				transcriber.add_audio(list, 16000);
+				transcriber.add_audio(list, SampleFrequency);
 			}catch{}
 		}
 	}
