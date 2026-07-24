@@ -114,8 +114,14 @@ public class MoonshineMenu : UIElement
 	void UpdateDisplay()
 	{		
 		_actions.Clear();
-		foreach(var w in _sentence)
-			_commandsState.NextWord(w, _actions);
+		List<(int, int)> indexStackChange = [(0,0)];
+		for(int i = 0; i < _sentence.Count; i++)
+		{
+			_commandsState.NextWord(_sentence[i], _actions);
+			if(_commandsState.CommandStackSize != indexStackChange[^1].Item2)
+				indexStackChange.Add((i, _commandsState.CommandStackSize));
+		}
+		indexStackChange.Add((int.MaxValue, 0));
 		_commandsState.WordsRanOut(_actions);
 
 		_whitespace.Remove();
@@ -124,11 +130,18 @@ public class MoonshineMenu : UIElement
 
 		for(int i = _wordsHolder.UIChildren.Count-1; i >= _sentence.Count; i--)
 			_wordsHolder.UIChildren.RemoveByIndex(i);
+		
+		int sentenceCurrentStack = 0;
 		for(int i = 0; i<_sentence.Count; i++)
 		{
+			TextBox b;
 			if(i >= _wordsHolder.UIChildren.Count)
-				_wordsHolder.UIChildren.Add(new TextBox(_sentence[i]){Scale = 1, BackgroundColor = Menus.BackgrDisabled, TextColor = Menus.ForegrDisabled});
-			else (_wordsHolder.UIChildren.GetByIndex(i) as TextBox)?.Text = _sentence[i];
+				_wordsHolder.UIChildren.Add(b = new TextBox(_sentence[i]){Scale = 1, BackgroundColor = Menus.BackgrDisabled, TextColor = Menus.ForegrDisabled});
+			else (b = (TextBox)_wordsHolder.UIChildren.GetByIndex(i)).Text = _sentence[i];
+
+			if(indexStackChange[sentenceCurrentStack+1].Item1 <= i) 
+				sentenceCurrentStack++;
+			b.BackgroundColor = new Color4<Hsva>(indexStackChange[sentenceCurrentStack].Item2*float.Sqrt(2) % 1, 1, 1, .5f).ToRgba();
 		}
 
 		_wordsHolder.UIChildren.Add(_whitespace);
