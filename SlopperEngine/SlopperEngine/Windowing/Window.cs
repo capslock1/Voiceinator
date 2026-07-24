@@ -45,7 +45,7 @@ public class Window : NativeWindow, ISerializableFromKey<WindowSettings>
         if ((Scene?.SceneRenderer as UIRenderer)?.Rerender is false)
             return;
 
-        Context.MakeCurrent();
+        MainContext.MakeCurrent(Context);
 
         FrameBuffer.Unuse();
         GL.Viewport(0, 0, ClientSize.X, ClientSize.Y);

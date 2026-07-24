@@ -77,18 +77,7 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
     {
         FinishPreviousFrameExecution();
         base.OnUpdateFrame(args);
-        while (true)
-        {
-            try
-            {
-                Context?.MakeCurrent();
-                break;
-            }
-            catch
-            {
-                Thread.Sleep(5000);
-            }
-        }
+        MakeCurrent(Context);
         
         GPUResource.ClearLostResources();
 
@@ -138,7 +127,7 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
             sc.FrameUpdate(time);
 
         // then, render every scene once
-        Context?.MakeCurrent();
+        MakeCurrent(Context);
         for (int i = 0; i < alive.Length; i++)
         {
             const string Message = "SlopperEngine Scene render";
@@ -157,6 +146,24 @@ public class MainContext : GameWindow, ISerializableFromKey<byte>
         //finally render every window once (which is a different thing!)
         for (int i = Window.AllWindows.Count - 1; i >= 0; i--)
             Window.AllWindows[i].Render();
+    }
+
+    public static void MakeCurrent(IGLFWGraphicsContext? context)
+    {
+        if(context == null) return;
+        
+        while (true)
+        {
+            try
+            {
+                context?.MakeCurrent();
+                break;
+            }
+            catch
+            {
+                Thread.Sleep(5000);
+            }
+        }
     }
 
     protected override void OnLoad()
