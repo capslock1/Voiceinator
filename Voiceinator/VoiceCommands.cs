@@ -8,8 +8,8 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph"];
-	static readonly ReadOnlyDictionary<string, Command> allCommands;
+	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph"];
+	static readonly ReadOnlyDictionary<string, Command> _allCommands;
 	static VoiceCommands()
 	{
 		Dictionary<string, Command> commands = new();
@@ -169,7 +169,7 @@ public class VoiceCommands
 			output.Add(new("]"));
 			});
 
-		allCommands = commands.AsReadOnly();
+		_allCommands = commands.AsReadOnly();
 
 		void addComm(string[] aliases, Command comm)
 		{
@@ -254,7 +254,7 @@ public class VoiceCommands
 
 	static Command GetCommand(string name)
 	{
-		if(allCommands.TryGetValue(name, out Command? val)) return val;
+		if(_allCommands.TryGetValue(name, out Command? val)) return val;
 		System.Console.WriteLine($"unknown command '{name}'");
 		return (owner, args, output, forceEnd) =>
 		{
@@ -319,41 +319,41 @@ public class VoiceCommands
 		return res.ToString();
 	}
 
-
-	Stack<List<OutputAction>> commandStack = new();
+	public int CommandStackSize => _commandStack.Count;
+	Stack<List<OutputAction>> _commandStack = new();
 
 	public void NextWord(string word, List<OutputAction> outputs)
 	{
-		bool inCommand = commandStack.Count > 0;
+		bool inCommand = _commandStack.Count > 0;
 		var args = outputs;
 		var output = outputs;
 		if(inCommand)
 		{
-			args = commandStack.Pop();
-			if(commandStack.Count > 0)
-				output = commandStack.Peek();
-			commandStack.Push(args);
+			args = _commandStack.Pop();
+			if(_commandStack.Count > 0)
+				output = _commandStack.Peek();
+			_commandStack.Push(args);
 		}
 
-		if(autoAliases.Contains(word))
+		if(_autoAliases.Contains(word))
 		{
 			if(args.Count == 0 && inCommand)
 			{
-				commandStack.TryPop(out _);
+				_commandStack.TryPop(out _);
 				output.Add(new(word));
 				return;
 			}
-			commandStack.Push(new());
+			_commandStack.Push(new());
 			return;
 		}
 		if(args.Count == 0 && word == "pop")
 		{
-			commandStack.Pop();
-			if(commandStack.Count > 0)
+			_commandStack.Pop();
+			if(_commandStack.Count > 0)
 			{
-				args = commandStack.Pop();
-				if(commandStack.Count > 0)
-					output = commandStack.Peek();
+				args = _commandStack.Pop();
+				if(_commandStack.Count > 0)
+					output = _commandStack.Peek();
 				else output = outputs;
 				RunCommand(args, output, true);
 			}
@@ -362,18 +362,18 @@ public class VoiceCommands
 		args.Add(new(word));
 
 		if(inCommand && RunCommand(args, output, false))
-			commandStack.Pop();
+			_commandStack.Pop();
 	}
 
 	public void WordsRanOut(List<OutputAction> outputs)
 	{
-		while(commandStack.Count > 0)
+		while(_commandStack.Count > 0)
 		{
-			var args = commandStack.Pop();
-			var outp = commandStack.Count > 0 ? commandStack.Peek() : outputs;
+			var args = _commandStack.Pop();
+			var outp = _commandStack.Count > 0 ? _commandStack.Peek() : outputs;
 			RunCommand(args, outp, true);
 		}
-		commandStack.Clear(); // Just making sure
+		_commandStack.Clear(); // Just making sure
 	}
 
 	bool RunCommand(List<OutputAction> args, List<OutputAction> output, bool forceEnd)

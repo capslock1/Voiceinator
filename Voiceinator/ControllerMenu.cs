@@ -30,8 +30,8 @@ public class ControllerMenu : UIElement
         {
             var butt = new TextBox(options[i].Name)
             {
-                BackgroundColor = Menus.backgrDisabled,
-                TextColor = Menus.foregrDisabled,
+                BackgroundColor = Menus.BackgrDisabled,
+                TextColor = Menus.ForegrDisabled,
                 Horizontal = Alignment.Middle,
                 Vertical = Alignment.Middle,
                 Scale = 1,
@@ -61,8 +61,8 @@ public class ControllerMenu : UIElement
         float distOfClosest = 10000;
         for(int i = 0; i<_optionDisplays.Length; i++)
         {
-            _optionDisplays[i].BackgroundColor = Menus.backgrDisabled;
-            _optionDisplays[i].TextColor = Menus.foregrDisabled;
+            _optionDisplays[i].BackgroundColor = Menus.BackgrDisabled;
+            _optionDisplays[i].TextColor = Menus.ForegrDisabled;
             float dist = Vector2.Distance(UIPos, _optionDisplays[i].LocalShape.Center);
             if(dist < distOfClosest)
             {
@@ -71,8 +71,8 @@ public class ControllerMenu : UIElement
             }
         }
 		if(_indexForceHold > -1) indexOfClosest = _indexForceHold;
-        _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? Menus.foregrEnabled : Menus.backgrEnabled;
-        _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? Menus.backgrEnabled : Menus.foregrEnabled;
+        _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? Menus.ForegrEnabled : Menus.BackgrEnabled;
+        _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? Menus.BackgrEnabled : Menus.ForegrEnabled;
 
         if(_triggerLastFrame < 0 && trigger >= 0 && _options[indexOfClosest].OnStartSelect != null)
         {

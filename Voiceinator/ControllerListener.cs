@@ -14,36 +14,36 @@ public class ControllerListener : UIElement
     public static float ScrollSensitivity = 12.5f;
     public static float ScrollDirectionDeadzone = 0.4f;
 
-    Vector2 floatMousePos;
-    Vector2 floatScrollPos;
-	bool controlHeldNonMoon = false;
+    Vector2 _floatMousePos;
+    Vector2 _floatScrollPos;
+	bool _controlHeldNonMoon = false;
 
-    ControllerMenu? mainMenu;
-    ControllerMenu? auxMenu;
-	MoonshineMenu? moonMenu;
+    ControllerMenu? _mainMenu;
+    ControllerMenu? _auxMenu;
+	MoonshineMenu? _moonMenu;
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
-        mainMenu?.Destroy();
-        mainMenu = main;
+        _mainMenu?.Destroy();
+        _mainMenu = main;
         UIChildren.Add(main);
 
         if(aux != null)
         {
-            auxMenu?.Destroy();
-            auxMenu = aux;
+            _auxMenu?.Destroy();
+            _auxMenu = aux;
             UIChildren.Add(aux);
         } 
     }
 
     public void ClearMenus()
     {
-        mainMenu?.Destroy();
-        auxMenu?.Destroy();
-		moonMenu?.Destroy();
-        mainMenu = null;
-        auxMenu = null;
-		moonMenu = null;
+        _mainMenu?.Destroy();
+        _auxMenu?.Destroy();
+		_moonMenu?.Destroy();
+        _mainMenu = null;
+        _auxMenu = null;
+		_moonMenu = null;
     }
 
     [OnInputUpdate]
@@ -74,11 +74,11 @@ public class ControllerListener : UIElement
 		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
 		{
 			ClearMenus();
-			moonMenu ??= new(this);
-			UIChildren.Add(moonMenu);
+			_moonMenu ??= new(this);
+			UIChildren.Add(_moonMenu);
 		}
 
-		if(moonMenu == null)
+		if(_moonMenu == null)
 		{
 			if (joy.IsButtonPressed((int)ButtonMap.DpadU)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow);
 			if (joy.IsButtonPressed((int)ButtonMap.DpadL)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow);
@@ -88,21 +88,21 @@ public class ControllerListener : UIElement
 			if(joy.IsButtonPressed((int)ButtonMap.Top))
 			{
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
-				controlHeldNonMoon = true;
+				_controlHeldNonMoon = true;
 			}
 			if(joy.IsButtonReleased((int)ButtonMap.Top))
 			{
-				controlHeldNonMoon = false;
+				_controlHeldNonMoon = false;
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}
 		}
-		else if (controlHeldNonMoon)
+		else if (_controlHeldNonMoon)
 		{
-			controlHeldNonMoon = false;
+			_controlHeldNonMoon = false;
 			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 		}
 
-        if(mainMenu == null && moonMenu == null)
+        if(_mainMenu == null && _moonMenu == null)
         {
             SimulateMouseInput(joy);
             return;
@@ -114,10 +114,10 @@ public class ControllerListener : UIElement
         if(axis1.LengthSquared > 1) axis1.Normalize();
         if(axis2.LengthSquared > 1) axis2.Normalize();
 
-        mainMenu?.Update(axis1, joy.GetAxis(4));
-        auxMenu?.Update(axis2, joy.GetAxis(5));
+        _mainMenu?.Update(axis1, joy.GetAxis(4));
+        _auxMenu?.Update(axis2, joy.GetAxis(5));
 
-		moonMenu?.InputUpdate(joy);
+		_moonMenu?.InputUpdate(joy);
     }
 
     void SimulateMouseInput(JoystickState joy)
@@ -136,11 +136,11 @@ public class ControllerListener : UIElement
             axis1 *= moveMag - Deadzone;
 			axis1 /= 1 - Deadzone;
             axis1 *= MoveSensitivity;
-            floatMousePos += axis1;
-            Vector2i intMousePos = (Vector2i)floatMousePos;
+            _floatMousePos += axis1;
+            Vector2i intMousePos = (Vector2i)_floatMousePos;
             if(intMousePos != default)
             {
-                floatMousePos -= intMousePos;
+                _floatMousePos -= intMousePos;
                 SimulatedInput.MoveMouse(intMousePos.X, -intMousePos.Y);
             }
         }
@@ -159,11 +159,11 @@ public class ControllerListener : UIElement
             if(absY < absX * ScrollDirectionDeadzone) axis2.Y = 0;
             axis2 *= moveMag;
             axis2 *= ScrollSensitivity;
-            floatScrollPos += axis2;
-            Vector2i intScrollPos = (Vector2i)floatScrollPos;
+            _floatScrollPos += axis2;
+            Vector2i intScrollPos = (Vector2i)_floatScrollPos;
             if(intScrollPos != default)
             {
-                floatScrollPos -= intScrollPos;
+                _floatScrollPos -= intScrollPos;
                 SimulatedInput.Scroll(intScrollPos.X, intScrollPos.Y);
             }
         }

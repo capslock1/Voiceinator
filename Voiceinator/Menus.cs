@@ -12,10 +12,10 @@ public static class Menus
     public static readonly Box2 MainMenuShapeLow = new(0.05f,0.05f,0.45f,0.45f);
     public static readonly Box2 AuxMenuShapeLow = new(.55f,.05f,.95f,.45f);
 	
-    public static readonly Color4<Rgba> backgrDisabled = new(0,0,0,0.5f);
-    public static readonly Color4<Rgba> backgrEnabled = new(0,0.7f,0,1f);
-    public static readonly Color4<Rgba> foregrDisabled = new (1,1,1,1f);
-    public static readonly Color4<Rgba> foregrEnabled = new (1,1,1,1);
+    public static readonly Color4<Rgba> BackgrDisabled = new(0,0,0,0.5f);
+    public static readonly Color4<Rgba> BackgrEnabled = new(0,0.7f,0,1f);
+    public static readonly Color4<Rgba> ForegrDisabled = new (1,1,1,1f);
+    public static readonly Color4<Rgba> ForegrEnabled = new (1,1,1,1);
 
     public static ControllerMenu MainMenu(ControllerListener listener)
     {

@@ -16,11 +16,11 @@ class MoonshineListener
 		SentenceFinished
 	}
 
-	public static bool FinishedLoading => doneLoad; 
-	static volatile bool doneLoad;
+	public static bool FinishedLoading => _doneLoad; 
+	static volatile bool _doneLoad;
 
-	public static bool Recording => recording;
-	static volatile bool recording;
+	public static bool Recording => _recording;
+	static volatile bool _recording;
 
 	public static ConcurrentQueue<(SentenceEventType, string)> VoiceOutput = new();
 
@@ -30,7 +30,7 @@ class MoonshineListener
 	}
 
 	public static IWaveIn Recorder;
-	static dynamic? transcriber;
+	static dynamic? _transcriber;
 	const int SampleFrequency = 41000;
 
 	static MoonshineListener()
@@ -64,14 +64,14 @@ class MoonshineListener
 
 		dynamic moonshine = Py.Import("moonshine_voice");
 		System.Console.WriteLine("python imported");
-		transcriber = moonshine.Transcriber(
+		_transcriber = moonshine.Transcriber(
 			"C:/Users/cstor/AppData/Local/moonshine_voice/moonshine_voice/Cache/download.moonshine.ai/model/medium-streaming-en/quantized", 
 			moonshine.string_to_model_arch("medium-streaming"));
 
 		System.Console.WriteLine("moonshine loaded");
 		
 		using var scope = Py.CreateScope();
-		scope.Set("my_cool_transcriber", transcriber);
+		scope.Set("my_cool_transcriber", _transcriber);
 		scope.Set("my_cool_onlinestart", new Action<dynamic>(on_line_started).ToPython());
 		scope.Set("my_cool_onlinechange", new Action<dynamic>(on_line_text_changed).ToPython());
 		scope.Set("my_cool_onlinecomplete", new Action<dynamic>(on_line_completed).ToPython());
@@ -98,39 +98,39 @@ my_cool_transcriber.add_listener(my_cool_listener)
 ");
 		_.Dispose();
 
-		doneLoad = true;
+		_doneLoad = true;
 
 		Thread.Sleep(Timeout.Infinite);
 	}
 
 	public static void StartListen()
 	{
-		lock(transcriber)
+		lock(_transcriber)
 		{
 			using var _ = Py.GIL();
-			transcriber.start();
+			_transcriber.start();
 			System.Console.WriteLine( " here");
 			Recorder.DataAvailable += OnWave;
 			Recorder.StartRecording();
-			recording = true;
+			_recording = true;
 		}
 	}
 
 	public static void StopListen()
 	{
-		lock(transcriber)
+		lock(_transcriber)
 		{
 			using var _ = Py.GIL();
-			transcriber.stop();
+			_transcriber.stop();
 			Recorder.DataAvailable -= OnWave;
 			Recorder.StopRecording();
-			recording = false;
+			_recording = false;
 		}
 	}
 
 	unsafe static void OnWave(object? sender, WaveInEventArgs args)
 	{
-		lock(transcriber)
+		lock(_transcriber)
 		{
 			using var _ = Py.GIL();
 			PyList list = new();
@@ -145,7 +145,7 @@ my_cool_transcriber.add_listener(my_cool_listener)
 			}
 			try
 			{
-				transcriber.add_audio(list, SampleFrequency);
+				_transcriber.add_audio(list, SampleFrequency);
 			}catch{}
 		}
 	}
