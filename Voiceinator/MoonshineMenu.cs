@@ -6,6 +6,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
+using SlopperEngine.UI.Display;
 using SlopperEngine.UI.Layout;
 using SlopperEngine.UI.Text;
 
@@ -26,6 +27,8 @@ public class MoonshineMenu : UIElement
 	{
 		if(!MoonshineListener.FinishedLoading)
 			UIChildren.Add(_waitingForMoonshine = new TextBox("waiting for moonshine...", Color4.White, Color4.Black){Scale = 1});
+
+		UIChildren.Add(new ColorRectangle(new(0, .5f, 1, 1), new(0, 0, 0, .5f)));
 		
 		_wordsHolder.Layout.Value = new LinearArrangedLayout
 		{
@@ -141,7 +144,7 @@ public class MoonshineMenu : UIElement
 
 			if(indexStackChange[sentenceCurrentStack+1].Item1 <= i) 
 				sentenceCurrentStack++;
-			b.BackgroundColor = new Color4<Hsva>(indexStackChange[sentenceCurrentStack].Item2*float.Sqrt(2) % 1, 1, 1, .5f).ToRgba();
+			b.BackgroundColor = new Color4<Hsva>(indexStackChange[sentenceCurrentStack].Item2*float.Sqrt(.035f) % 1, 1, 1, .5f).ToRgba();
 		}
 
 		_wordsHolder.UIChildren.Add(_whitespace);

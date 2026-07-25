@@ -74,7 +74,7 @@ public class UIRenderer : SceneRenderer
         GL.Disable(EnableCap.DepthTest);
         GL.Enable(EnableCap.Blend);
         GL.Disable(EnableCap.ScissorTest);
-        GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        GL.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha, BlendingFactor.OneMinusDstAlpha, BlendingFactor.One);
 
         Vector2 pixelFix = -0.25f * GetPixelScale();
         foreach (var (shape, mat, scissor) in _UIElementRenderQueue)
