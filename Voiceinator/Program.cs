@@ -26,7 +26,6 @@ public class Program : ISlopModEvents
 
 	public static void OnModLoad()
 	{
-		//MoonshineListener.MoonshineInitialize();
 		ParakeetListener.Initialize();
 
 		MainContext.MultithreadedFrameUpdate = false;

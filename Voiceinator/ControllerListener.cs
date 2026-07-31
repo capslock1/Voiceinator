@@ -16,11 +16,13 @@ public class ControllerListener : UIElement
 
     Vector2 _floatMousePos;
     Vector2 _floatScrollPos;
-	bool _controlHeldNonMoon = false;
+	bool _controlHeldNoTranscriber = false;
+	bool _shiftHeldNoTranscriber = false;
+	bool _altHeldNoTranscriber = false;
 
     ControllerMenu? _mainMenu;
     ControllerMenu? _auxMenu;
-	MoonshineMenu? _moonMenu;
+	TranscriberMenu? _transcriberMenu;
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
@@ -42,10 +44,10 @@ public class ControllerListener : UIElement
     {
         _mainMenu?.Destroy();
         _auxMenu?.Destroy();
-		_moonMenu?.Destroy();
+		_transcriberMenu?.Destroy();
         _mainMenu = null;
         _auxMenu = null;
-		_moonMenu = null;
+		_transcriberMenu = null;
     }
 
     [OnInputUpdate]
@@ -76,11 +78,11 @@ public class ControllerListener : UIElement
 		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
 		{
 			ClearMenus();
-			_moonMenu ??= new(this);
-			UIChildren.Add(_moonMenu);
+			_transcriberMenu ??= new(this);
+			UIChildren.Add(_transcriberMenu);
 		}
 
-		if(_moonMenu == null)
+		if(_transcriberMenu == null)
 		{
 			if (joy.IsButtonPressed((int)ButtonMap.DpadU)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow);
 			if (joy.IsButtonPressed((int)ButtonMap.DpadL)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow);
@@ -90,21 +92,21 @@ public class ControllerListener : UIElement
 			if(joy.IsButtonPressed((int)ButtonMap.Top))
 			{
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
-				_controlHeldNonMoon = true;
+				_controlHeldNoTranscriber = true;
 			}
 			if(joy.IsButtonReleased((int)ButtonMap.Top))
 			{
-				_controlHeldNonMoon = false;
+				_controlHeldNoTranscriber = false;
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}
 		}
-		else if (_controlHeldNonMoon)
+		else if (_controlHeldNoTranscriber)
 		{
-			_controlHeldNonMoon = false;
+			_controlHeldNoTranscriber = false;
 			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 		}
 
-        if(_mainMenu == null && _moonMenu == null)
+        if(_mainMenu == null && _transcriberMenu == null)
         {
             SimulateMouseInput(joy);
             return;
@@ -119,7 +121,7 @@ public class ControllerListener : UIElement
         _mainMenu?.Update(axis1, joy.GetAxis(4));
         _auxMenu?.Update(axis2, joy.GetAxis(5));
 
-		_moonMenu?.InputUpdate(joy);
+		_transcriberMenu?.InputUpdate(joy);
     }
 
     void SimulateMouseInput(JoystickState joy)

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using OpenTK.Core.Native;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
@@ -12,21 +11,20 @@ using SlopperEngine.UI.Text;
 
 namespace Voiceinator;
 
-public class MoonshineMenu : UIElement
+public class TranscriberMenu : UIElement
 {
 	UIElement _wordsHolder = new();
 	UIElement _whitespace = new(new(0,0,1,0.01f));
 	List<UIElement> _resultText = new();
-	UIElement? _waitingForMoonshine;
+	UIElement? _waitingForModel;
 	List<string> _sentence = new();
-	int _currentlyAddingSentenceCount = 0;
 	List<VoiceCommands.OutputAction> _actions = new();
 	VoiceCommands _commandsState = new();
 
-	public MoonshineMenu(ControllerListener owner)
+	public TranscriberMenu(ControllerListener owner)
 	{
-		if(!MoonshineListener.FinishedLoading)
-			UIChildren.Add(_waitingForMoonshine = new TextBox("Waiting for moonshine or parakeet...", Color4.White, Color4.Black){Scale = 1});
+		if(!ParakeetListener.FinishedLoading)
+			UIChildren.Add(_waitingForModel = new TextBox("Waiting for transcriber to load...", Color4.White, Color4.Black){Scale = 1});
 
 		UIChildren.Add(new ColorRectangle(new(0, .5f, 1, 1), new(0, 0, 0, .5f)));
 		
@@ -44,7 +42,11 @@ public class MoonshineMenu : UIElement
 		void SetControllerMenus(bool keyboard, bool swap, bool append)
 		{
 			owner.SetMenu(new(owner, [
-				new("Cancel", a => a.ClearMenus()),
+				new("Listen", a => {
+					ParakeetListener.StopListen();
+				}, a => {
+					ParakeetListener.StartListen();
+				}),
 				new("Send", a => {
 					VoiceCommands.RunCommands(_actions);
 					ClearMenus();
@@ -57,15 +59,11 @@ public class MoonshineMenu : UIElement
 				append ?
 				new("Appending", a => SetControllerMenus(keyboard, swap, !append)) :
 				new("Replacing", a => SetControllerMenus(keyboard, swap, !append)),
-				new("Listen", a => {
-					ParakeetListener.StopListen();
-				}, a => {
-					ParakeetListener.StartListen();
-				}),
+				new("Swap", a => SetControllerMenus(keyboard, !swap, append))
 			], Menus.MainMenuShapeLow), 
 			keyboard ? 
-			new(owner, Menus.AlphabetKeyboard(false, swap, c => {}, new("Swap", a => SetControllerMenus(keyboard, !swap, append))), Menus.AuxMenuShapeLow) : 
-			new(owner, [new("Swap", a => SetControllerMenus(keyboard, !swap, append))], Menus.AuxMenuShapeLow));
+			new(owner, Menus.AlphabetKeyboard(false, swap, c => {}, new("Close menu", a => a.ClearMenus())), Menus.AuxMenuShapeLow) : 
+			new(owner, [new("Close menu", a => a.ClearMenus())], Menus.AuxMenuShapeLow));
 		}
 	}
 
@@ -88,34 +86,16 @@ public class MoonshineMenu : UIElement
 	[OnFrameUpdate]
 	void Update(FrameUpdateArgs args)
 	{
-		if(!MoonshineListener.FinishedLoading && !ParakeetListener.FinishedLoading)
+		if(!ParakeetListener.FinishedLoading)
 			return;
 
-		_waitingForMoonshine?.Destroy();
-		_waitingForMoonshine = null;
+		_waitingForModel?.Destroy();
+		_waitingForModel = null;
 		
-		if(MoonshineListener.FinishedLoading && !MoonshineListener.Recording)
-		{
-			MoonshineListener.StartListen();
-			System.Console.WriteLine("start listen");
-		}
-
-		if(!MoonshineListener.VoiceOutput.TryDequeue(out var t))
+		if(!ParakeetListener.VoiceOutput.TryDequeue(out var t))
 			return;
 		
-		switch(t.Item1)
-		{
-			default:
-			case MoonshineListener.SentenceEventType.NewSentene:
-			case MoonshineListener.SentenceEventType.SentenceEdited:
-			ParseSentence(t.Item2);
-			break;
-			case MoonshineListener.SentenceEventType.SentenceFinished:
-			ParseSentence(t.Item2);
-			_currentlyAddingSentenceCount = 0;
-			break;
-		}
-
+		ParseSentence(t);
 		UpdateDisplay();
 	}
 
@@ -149,7 +129,7 @@ public class MoonshineMenu : UIElement
 
 			if(indexStackChange[sentenceCurrentStack+1].Item1 <= i) 
 				sentenceCurrentStack++;
-			b.BackgroundColor = new Color4<Hsva>(indexStackChange[sentenceCurrentStack].Item2*float.Sqrt(.035f) % 1, 1, 1, .5f).ToRgba();
+			b.BackgroundColor = new Color4<Hsva>((indexStackChange[sentenceCurrentStack].Item2 + 2)*float.Sqrt(.035f) % 1, 1, 1, .5f).ToRgba();
 		}
 
 		_wordsHolder.UIChildren.Add(_whitespace);
@@ -172,21 +152,8 @@ public class MoonshineMenu : UIElement
 		// navigate sentence with dpad
 	}
 
-	protected override void OnDestroyed()
-	{
-		if(MoonshineListener.FinishedLoading && MoonshineListener.Recording)
-		{
-			MoonshineListener.StopListen();
-			System.Console.WriteLine("stop listen");
-		}
-	}
-
 	void ParseSentence(string text)
 	{
-		if(_currentlyAddingSentenceCount > 0)
-			_sentence.RemoveRange(int.Max(0, _sentence.Count - _currentlyAddingSentenceCount), int.Min(_currentlyAddingSentenceCount, _sentence.Count));
-		_currentlyAddingSentenceCount = 0;
-
 		var words = text.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		foreach(var word in words)
 		{
@@ -194,7 +161,6 @@ public class MoonshineMenu : UIElement
 			if(string.IsNullOrEmpty(trueWord)) continue;
 
 			_sentence.Add(trueWord);
-			_currentlyAddingSentenceCount++;
 		}
 	}
 

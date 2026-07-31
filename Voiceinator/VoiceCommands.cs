@@ -8,7 +8,7 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph"];
+	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
 	static VoiceCommands()
 	{
@@ -16,7 +16,7 @@ public class VoiceCommands
 		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
 
 		addPunct(["period"], ".");
-		addPunct(["comma", "come", "con", "karma"], ",");
+		addPunct(["comma", "come", "con", "karma", "kama"], ",");
 		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled"], "!");
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
@@ -26,7 +26,7 @@ public class VoiceCommands
 		addPunct(["larger", "greater"], ">", true, true);
 		addPunct(["smaller", "lesser"], "<", true, true);
 		addPunct(["plus"], "+", true, true);
-		addPunct(["minus"], "-", true, true);
+		addPunct(["minus", "miners"], "-", true, true);
 		addPunct(["slash", "divide"], "/", true, true);
 		addPunct(["multiply", "times"], "*", true, true);
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", true, false);
@@ -34,14 +34,14 @@ public class VoiceCommands
 		addPunct(["line", "white"], "\n", false, false);
 		addPunct(["space"], " ", false, false);
 		addPunct(["nospace"], "", false, false);
-		addComm(["send", "sand", "enter", "entry", "enterprise"], (owner, args, output, forceEnd) => 
+		addComm(["send", "sand", "enter", "entry", "enterprise", "entered"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			return true;
 		});
 		
-		addFormat(["upper", "caps"], (s, o) => o.Add(new(s.ToUpper())));
+		addFormat(["upper", "ucker", "caps"], (s, o) => o.Add(new(s.ToUpper())));
 		addFormat(["title"], (s, output) =>
 		{
 			output.Add(new(s.Substring(0,1).ToUpper()));
@@ -51,7 +51,7 @@ public class VoiceCommands
 				output.Add(new(s.Substring(1)));
 			}
 		});
-		addFormat(["concatenate"], (s, output) =>
+		addFormat(["concatenate", "concatenates"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s));
@@ -74,7 +74,7 @@ public class VoiceCommands
 			}
 		});
 
-		addFormat(["pascal", "public"], (s, output) =>
+		addFormat(["pascal", "paschal", "public"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s.Substring(0,1).ToUpper()));
@@ -133,7 +133,7 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new("*"));
 			});
-		addFormat(["string"], 
+		addFormat(["string", "stream"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("\""+s)),
 		output => {

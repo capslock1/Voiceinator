@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ namespace Voiceinator;
 public static class ParakeetListener
 {
 	public static bool FinishedLoading => _model != null; 
+	public static ConcurrentQueue<string> VoiceOutput = new();
     static dynamic? _model;
 	public static bool Recording => _recording;
 	static volatile bool _recording;
@@ -54,7 +56,6 @@ public static class ParakeetListener
 		lock(_model!)
 		{
 			using var _ = Py.GIL();
-			System.Console.WriteLine("Listening");
 			Recorder.DataAvailable += OnWave;
 			Recorder.StartRecording();
 			_recording = true;
@@ -73,7 +74,6 @@ public static class ParakeetListener
 			l = _samples;
 			_samples = new();
 		}
-		System.Console.WriteLine("Transcribing");
 		Task.Run(() => Transcribe(l));
 	}
 
@@ -94,7 +94,7 @@ public static class ParakeetListener
 
 			foreach(dynamic s in _model.recognize(wav.FullFilePath))
 			{
-				MoonshineListener.VoiceOutput.Enqueue((MoonshineListener.SentenceEventType.SentenceFinished, (string)s.text));
+				VoiceOutput.Enqueue((string)s.text);
 			}
 		}
 	}
