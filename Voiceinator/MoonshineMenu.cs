@@ -74,7 +74,7 @@ public class MoonshineMenu : UIElement
 
 		// I love juggling
 		var layout = _wordsHolder.Layout.Value;
-		layout.Remove();
+		layout!.Remove();
 		_wordsHolder.Destroy();
 		UIChildren.Add(_wordsHolder = new());
 		_wordsHolder.Layout.Value = layout;

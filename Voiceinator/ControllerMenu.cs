@@ -76,7 +76,7 @@ public class ControllerMenu : UIElement
 
         if(_triggerLastFrame < 0 && trigger >= 0 && _options[indexOfClosest].OnStartSelect != null)
         {
-            _options[indexOfClosest].OnStartSelect(_owner);
+            _options[indexOfClosest].OnStartSelect!(_owner);
 			_indexForceHold = indexOfClosest;
         }
         if(_triggerLastFrame > 0 && trigger <= 0)

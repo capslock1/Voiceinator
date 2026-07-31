@@ -18,9 +18,15 @@ public class Program : ISlopModEvents
 		MainContext.Main();
 	}
 
+	public static void ReFloatWindow()
+	{
+		MainWindow?.AlwaysOnTop = false;
+		MainWindow?.AlwaysOnTop = true;
+	}
+
 	public static void OnModLoad()
 	{
-		MoonshineListener.MoonshineInitialize();
+		//MoonshineListener.MoonshineInitialize();
 
 		MainContext.MultithreadedFrameUpdate = false;
 		MainContext.Instance.UpdateFrequency = 60;

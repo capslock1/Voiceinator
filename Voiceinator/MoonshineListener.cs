@@ -7,7 +7,7 @@ using NAudio.CoreAudioApi;
 
 namespace Voiceinator;
 
-class MoonshineListener
+public static class MoonshineListener
 {
 	public enum SentenceEventType
 	{
@@ -30,7 +30,7 @@ class MoonshineListener
 	}
 
 	public static IWaveIn Recorder;
-	static dynamic? _transcriber;
+	static dynamic _transcriber = new object();
 	const int SampleFrequency = 41000;
 
 	static MoonshineListener()
@@ -57,7 +57,7 @@ class MoonshineListener
 	static void Init()
 	{
 		System.Console.WriteLine("moonshine test");
-		Runtime.PythonDLL = "python310.dll";
+		Runtime.PythonDLL = "C:/Users/cstor/AppData/Local/Python/pythoncore-3.14-64/python314.dll";
 		PythonEngine.Initialize();
 		PythonEngine.BeginAllowThreads();
 		var _ = Py.GIL();
