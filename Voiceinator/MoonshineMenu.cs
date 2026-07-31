@@ -26,7 +26,7 @@ public class MoonshineMenu : UIElement
 	public MoonshineMenu(ControllerListener owner)
 	{
 		if(!MoonshineListener.FinishedLoading)
-			UIChildren.Add(_waitingForMoonshine = new TextBox("waiting for moonshine...", Color4.White, Color4.Black){Scale = 1});
+			UIChildren.Add(_waitingForMoonshine = new TextBox("Waiting for moonshine or parakeet...", Color4.White, Color4.Black){Scale = 1});
 
 		UIChildren.Add(new ColorRectangle(new(0, .5f, 1, 1), new(0, 0, 0, .5f)));
 		
@@ -56,7 +56,12 @@ public class MoonshineMenu : UIElement
 				new("Keyboard", a => SetControllerMenus(!keyboard, swap, append)),
 				append ?
 				new("Appending", a => SetControllerMenus(keyboard, swap, !append)) :
-				new("Replacing", a => SetControllerMenus(keyboard, swap, !append))
+				new("Replacing", a => SetControllerMenus(keyboard, swap, !append)),
+				new("Listen", a => {
+					ParakeetListener.StopListen();
+				}, a => {
+					ParakeetListener.StartListen();
+				}),
 			], Menus.MainMenuShapeLow), 
 			keyboard ? 
 			new(owner, Menus.AlphabetKeyboard(false, swap, c => {}, new("Swap", a => SetControllerMenus(keyboard, !swap, append))), Menus.AuxMenuShapeLow) : 
@@ -83,13 +88,13 @@ public class MoonshineMenu : UIElement
 	[OnFrameUpdate]
 	void Update(FrameUpdateArgs args)
 	{
-		if(!MoonshineListener.FinishedLoading)
+		if(!MoonshineListener.FinishedLoading && !ParakeetListener.FinishedLoading)
 			return;
 
 		_waitingForMoonshine?.Destroy();
 		_waitingForMoonshine = null;
 		
-		if(!MoonshineListener.Recording)
+		if(MoonshineListener.FinishedLoading && !MoonshineListener.Recording)
 		{
 			MoonshineListener.StartListen();
 			System.Console.WriteLine("start listen");

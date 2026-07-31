@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using NAudio.Wave;
 using Python.Runtime;
+using SlopperEngine.Core;
 
 namespace Voiceinator;
 
@@ -8,6 +12,9 @@ public static class ParakeetListener
 {
 	public static bool FinishedLoading => _model != null; 
     static dynamic? _model;
+	public static bool Recording => _recording;
+	static volatile bool _recording;
+	static List<float> _samples = [];
 
 	public static IWaveIn Recorder = new WaveInEvent
 	{
@@ -39,8 +46,73 @@ public static class ParakeetListener
 
 		System.Console.WriteLine("Model loaded");
 
-
 		_.Dispose();
 		Thread.Sleep(Timeout.Infinite);
     }
+	public static void StartListen()
+	{
+		lock(_model!)
+		{
+			using var _ = Py.GIL();
+			System.Console.WriteLine("Listening");
+			Recorder.DataAvailable += OnWave;
+			Recorder.StartRecording();
+			_recording = true;
+		}
+	}
+
+	public static void StopListen()
+	{
+		List<float> l;
+		lock(_model!)
+		{
+			using var _ = Py.GIL();
+			Recorder.DataAvailable -= OnWave;
+			Recorder.StopRecording();
+			_recording = false;
+			l = _samples;
+			_samples = new();
+		}
+		System.Console.WriteLine("Transcribing");
+		Task.Run(() => Transcribe(l));
+	}
+
+	static void Transcribe(List<float> l)
+	{
+		for (int i = 0; i < 1000; i++)
+			l.Add(0);
+		lock(_model!)
+		{
+			using var _ = Py.GIL();
+			Asset wav = Asset.GetFile("ParakeetInput.wav", System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.None);
+			using(var s = wav.GetStream())
+			using(var w = new WaveFileWriter(s, new(SampleFrequency, 16, 1)))
+			{
+				foreach(var f in l)
+					w.WriteSample(float.Clamp(f,-1,1));
+			}
+
+			foreach(dynamic s in _model.recognize(wav.FullFilePath))
+			{
+				MoonshineListener.VoiceOutput.Enqueue((MoonshineListener.SentenceEventType.SentenceFinished, (string)s.text));
+			}
+		}
+	}
+
+	unsafe static void OnWave(object? sender, WaveInEventArgs args)
+	{
+		lock(_model!)
+		{
+			using var _ = Py.GIL();
+			fixed(void* point = args.Buffer)
+			{
+				var checkMag = new Span<float>(point, args.BytesRecorded / sizeof(float));
+				for(int i = 0; i<checkMag.Length; i++)
+				{
+					float f = checkMag[i]*3;
+					_samples.Add(f);
+				}
+			}
+		}
+	}
 }
