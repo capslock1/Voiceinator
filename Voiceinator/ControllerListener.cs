@@ -100,16 +100,33 @@ public class ControllerListener : UIElement
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
 			}
 		}
-		else if (_controlHeldNoTranscriber)
-		{
-			_controlHeldNoTranscriber = false;
-			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
-		}
+		else 
+        {
+            if (_controlHeldNoTranscriber)
+            {
+                _controlHeldNoTranscriber = false;
+                SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
+            }
+        }
+
 
         if(_mainMenu == null && _transcriberMenu == null)
         {
             SimulateMouseInput(joy);
             return;
+        }
+		else 
+        {
+            if (_shiftHeldNoTranscriber)
+            {
+                _shiftHeldNoTranscriber = false;
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+            }
+            if (_altHeldNoTranscriber)
+            {
+                _altHeldNoTranscriber = false;
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Alt);
+            }
         }
 
         Vector2 axis1 = new(joy.GetAxis(0), -joy.GetAxis(1));
@@ -187,6 +204,26 @@ public class ControllerListener : UIElement
         if(joy.IsButtonReleased((int)ButtonMap.Right))
             SimulatedInput.Unclick(MouseButton.Right);
 
+        if(joy.GetAxis(4) > 0 && !_shiftHeldNoTranscriber)
+        {
+            SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+            _shiftHeldNoTranscriber = true;
+        }
+        if(joy.GetAxis(4) <= 0 && _shiftHeldNoTranscriber)
+        {
+            _shiftHeldNoTranscriber = false;
+            SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+        }
+        if(joy.GetAxis(5) > 0 && !_altHeldNoTranscriber)
+        {
+            SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Alt);
+            _altHeldNoTranscriber = true;
+        }
+        if(joy.GetAxis(5) <= 0 && _altHeldNoTranscriber)
+        {
+            _altHeldNoTranscriber = false;
+            SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Alt);
+        }
     }
 
     // protected override UIElementSize GetSizeConstraints()

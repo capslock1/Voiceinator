@@ -17,6 +17,7 @@ public static class ParakeetListener
 	public static bool Recording => _recording;
 	static volatile bool _recording;
 	static List<float> _samples = [];
+	static float _maxAmp = 0;
 
 	public static IWaveIn Recorder = new WaveInEvent
 	{
@@ -65,6 +66,7 @@ public static class ParakeetListener
 	public static void StopListen()
 	{
 		List<float> l;
+		float amp;
 		lock(_model!)
 		{
 			using var _ = Py.GIL();
@@ -72,12 +74,14 @@ public static class ParakeetListener
 			Recorder.StopRecording();
 			_recording = false;
 			l = _samples;
+			amp = _maxAmp;
 			_samples = new();
+			_maxAmp = 0;
 		}
-		Task.Run(() => Transcribe(l));
+		Task.Run(() => Transcribe(l, amp));
 	}
 
-	static void Transcribe(List<float> l)
+	static void Transcribe(List<float> l, float amplitude)
 	{
 		for (int i = 0; i < 1000; i++)
 			l.Add(0);
@@ -89,7 +93,7 @@ public static class ParakeetListener
 			using(var w = new WaveFileWriter(s, new(SampleFrequency, 16, 1)))
 			{
 				foreach(var f in l)
-					w.WriteSample(float.Clamp(f,-1,1));
+					w.WriteSample(float.Clamp(f/amplitude,-1,1));
 			}
 
 			foreach(dynamic s in _model.recognize(wav.FullFilePath))
@@ -109,7 +113,8 @@ public static class ParakeetListener
 				var checkMag = new Span<float>(point, args.BytesRecorded / sizeof(float));
 				for(int i = 0; i<checkMag.Length; i++)
 				{
-					float f = checkMag[i]*3;
+					float f = checkMag[i];
+					_maxAmp = float.Max(_maxAmp, float.Abs(f));
 					_samples.Add(f);
 				}
 			}
