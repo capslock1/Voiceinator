@@ -34,7 +34,7 @@ public static class ParakeetListener
 	static void Init()
 	{
 		System.Console.WriteLine("Parakeet test");
-		Runtime.PythonDLL = "C:/Users/cstor/AppData/Local/Python/pythoncore-3.14-64/python314.dll";
+		Runtime.PythonDLL = "python310.dll";
 		PythonEngine.Initialize();
 		PythonEngine.BeginAllowThreads();
         

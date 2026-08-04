@@ -31,13 +31,22 @@ public class VoiceCommands
 		addPunct(["multiply", "times"], "*", true, true);
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", true, false);
 		addPunct(["unquote"], "\"");
-		addPunct(["line", "white"], "\n", false, false);
 		addPunct(["space"], " ", false, false);
 		addPunct(["nospace"], "", false, false);
+		addComm(["line", "white"],  (owner, args, output, forceEnd) => 
+		{
+			output.Add(new(SimulatedInput.Keycodes.Shift, false)); 
+			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
+			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
+			output.Add(new(SimulatedInput.Keycodes.Shift, true)); 
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
 		addComm(["send", "sand", "enter", "entry", "enterprise", "entered"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
+			output.Add(new(OutputAction.ActType.NoSpace));
 			return true;
 		});
 		
@@ -51,7 +60,7 @@ public class VoiceCommands
 				output.Add(new(s.Substring(1)));
 			}
 		});
-		addFormat(["concatenate", "concatenates"], (s, output) =>
+		addFormat(["concatenate", "concatenates", "connect", "connects"], (s, output) =>
 		{
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(s));
@@ -246,7 +255,7 @@ public class VoiceCommands
 				"are" => "r",
 				"you" => "u",
 				"why" => "y",
-				_ => word.Substring(0, 1),
+				_ => word,
 			};
 			return char.IsUpper(word[0]) ? result.ToUpper() : result; 
 		} 
@@ -280,9 +289,9 @@ public class VoiceCommands
 
 				case OutputAction.ActType.Keycode:
 				if(act.RaiseKey)
-					SimulatedInput.StartKeystroke(act.AsKeycode);
-				else SimulatedInput.ReleaseKeystroke(act.AsKeycode);
-				Thread.Sleep(1);
+					SimulatedInput.ReleaseKeystroke(act.AsKeycode);
+				else SimulatedInput.StartKeystroke(act.AsKeycode);
+				Thread.Sleep(33);
 				break;
 
 				case OutputAction.ActType.NoSpace:
