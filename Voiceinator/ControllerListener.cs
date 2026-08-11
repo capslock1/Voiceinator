@@ -26,8 +26,6 @@ public class ControllerListener : UIElement
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
-        Program.ReFloatWindow();
-
         _mainMenu?.Destroy();
         _mainMenu = main;
         UIChildren.Add(main);

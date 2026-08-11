@@ -54,6 +54,8 @@ public class ControllerMenu : UIElement
 
     public void Update(Vector2 stick, float trigger)
     {
+        Program.ReFloatWindow();
+		
         var UIPos = (Vector2.One + stick) * .5f;
         _cursor.LocalShape.Center = UIPos;
 

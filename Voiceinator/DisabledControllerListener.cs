@@ -40,6 +40,7 @@ public class DisabledControllerListener : UIElement
 	{
 		if(_holdingShareOptions != null)
 		{
+        	Program.ReFloatWindow();
 			_holdingTimer += args.DeltaTime;
 			float t = _holdingTimer / 3;
 			_holdingShareOptions.TextColor = Color4.White.Multiply(float.Sqrt(t));

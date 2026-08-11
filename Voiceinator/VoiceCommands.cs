@@ -9,13 +9,17 @@ namespace Voiceinator;
 public class VoiceCommands
 {
 	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff"];
+	static readonly string[] _popAliases = ["pop", "bob", "bop", "pot"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
 	static VoiceCommands()
 	{
 		Dictionary<string, Command> commands = new();
-		commands.Add("pop", (owner, args, output, forceEnd) => throw new Exception("pop may not be read from allCommands!"));
+		foreach(var word in _popAliases)
+			commands.Add(word, (owner, args, output, forceEnd) => throw new Exception($"{word} may not be read from allCommands!"));
 
 		addPunct(["period"], ".");
+		addPunct(["ellipsies", "ellipses"], "...");
+		addPunct(["dot", "axis", "access"], ".", false, false);
 		addPunct(["comma", "come", "con", "karma", "kama"], ",");
 		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled"], "!");
 		addPunct(["question"], "?");
@@ -46,6 +50,15 @@ public class VoiceCommands
 		{
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
+		addComm(["paste", "haste"],  (owner, args, output, forceEnd) => 
+		{
+			output.Add(new(SimulatedInput.Keycodes.Control, false)); 
+			output.Add(new(SimulatedInput.Keycodes.A+21, false)); 
+			output.Add(new(SimulatedInput.Keycodes.A+21, true)); 
+			output.Add(new(SimulatedInput.Keycodes.Control, true)); 
 			output.Add(new(OutputAction.ActType.NoSpace));
 			return true;
 		});
@@ -255,6 +268,30 @@ public class VoiceCommands
 				"are" => "r",
 				"you" => "u",
 				"why" => "y",
+
+				"zero" => "0",
+				"one" => "1",
+				"two" => "2",
+				"to" => "2",
+				"three" => "3",
+				"four" => "4",
+				"five" => "5",
+				"six" => "6",
+				"seven" => "7",
+				"eight" => "8",
+				"nine" => "9",
+				"ten" => "10",
+
+				"eleven" => "11",
+				"twelve" => "12",
+				"thirteen" => "13",
+				"fourteen" => "14",
+				"fifteen" => "15",
+				"sixteen" => "16",
+				"seventeen" => "17",
+				"eighteen" => "18",
+				"nineteen" => "19",
+				"twenty" => "20",
 				_ => word,
 			};
 			return char.IsUpper(word[0]) ? result.ToUpper() : result; 
@@ -355,7 +392,7 @@ public class VoiceCommands
 			_commandStack.Push(new());
 			return;
 		}
-		if(args.Count == 0 && word == "pop")
+		if(_popAliases.Contains(word) && args.Count == 0)
 		{
 			_commandStack.Pop();
 			if(_commandStack.Count > 0)
