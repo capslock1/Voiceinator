@@ -8,7 +8,7 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff"];
+	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff", "caliph", "goliph", "golif"];
 	static readonly string[] _popAliases = ["pop", "bob", "bop", "pot"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
 	static VoiceCommands()
@@ -20,11 +20,12 @@ public class VoiceCommands
 		addPunct(["period"], ".");
 		addPunct(["ellipsies", "ellipses"], "...");
 		addPunct(["dot", "axis", "access"], ".", false, false);
-		addPunct(["comma", "come", "con", "karma", "kama"], ",");
-		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled"], "!");
+		addPunct(["comma", "come", "coma", "con", "karma", "kama"], ",");
+		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled", "yellow"], "!");
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
+		addPunct(["at"], "@", false, false);
 
 		addPunct(["equals"], "=", true, true);
 		addPunct(["larger", "greater"], ">", true, true);
@@ -151,44 +152,44 @@ public class VoiceCommands
 		addFormat(["act", "play"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("*"+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("*"));
+			output.Add(new(first?"**":"*"));
 			});
 		addFormat(["string", "stream"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("\""+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("\""));
+			output.Add(new(first?"\"\"":"\""));
 			});
 		addFormat(["spoiler"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("||"+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("||"));
+			output.Add(new(first?"|| ||":"||"));
 			});
 		addFormat(["parentheses", "parenthesis"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("("+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(")"));
+			output.Add(new(first?"()":")"));
 			});
 		addFormat(["brackets"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("{"+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("}"));
+			output.Add(new(first?"{}":"}"));
 			});
 		addFormat(["index"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("["+s)),
-		output => {
+		(output, first) => {
 			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("]"));
+			output.Add(new(first?"[]":"]"));
 			});
 
 		_allCommands = commands.AsReadOnly();
@@ -199,7 +200,7 @@ public class VoiceCommands
 			commands.Add(s, comm);
 		}
 
-		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null, Action<List<OutputAction>>? onLast = null)
+		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null, Action<List<OutputAction>, bool>? onLast = null)
 		{
 			addComm(aliases, (owner, args, output, forceEnd) =>
 			{
@@ -227,7 +228,7 @@ public class VoiceCommands
 					}
 					else firstWordSkipped = true;
 				}
-				onLast?.Invoke(output);
+				onLast?.Invoke(output, first);
 
 				return true;
 			});
@@ -266,8 +267,13 @@ public class VoiceCommands
 				"and" => "n",
 				"oh" => "o",
 				"are" => "r",
+				"or" => "r",
 				"you" => "u",
 				"why" => "y",
+
+				"comma" => ",",
+				"dot" => ".",
+				"space" => " ",
 
 				"zero" => "0",
 				"one" => "1",

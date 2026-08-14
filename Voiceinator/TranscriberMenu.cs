@@ -20,6 +20,9 @@ public class TranscriberMenu : UIElement
 	List<string> _sentence = new();
 	List<VoiceCommands.OutputAction> _actions = new();
 	VoiceCommands _commandsState = new();
+	int _cursorPosition;
+	uint _cursorLength;
+	bool _cursorAnchorLeft;
 
 	public TranscriberMenu(ControllerListener owner)
 	{
@@ -130,6 +133,13 @@ public class TranscriberMenu : UIElement
 			if(indexStackChange[sentenceCurrentStack+1].Item1 <= i) 
 				sentenceCurrentStack++;
 			b.BackgroundColor = new Color4<Hsva>((indexStackChange[sentenceCurrentStack].Item2 + 2)*float.Sqrt(.035f) % 1, 1, 1, .5f).ToRgba();
+
+			if (i >= _cursorPosition && i < _cursorLength + _cursorPosition && _cursorLength != 0)
+			{
+				if (b.UIChildren.Count != 0) continue;
+				b.UIChildren.Add(new ColorRectangle(new(-.2f,-.2f,1.2f,1.2f), new(.5f, .7f, .9f, .5f)));
+			}
+			else b.UIChildren.FirstOfType<UIElement>()?.Destroy();
 		}
 
 		_wordsHolder.UIChildren.Add(_whitespace);
@@ -149,7 +159,41 @@ public class TranscriberMenu : UIElement
 
 	public void InputUpdate(JoystickState joy)
 	{
-		// navigate sentence with dpad
+		bool shiftHeld = joy.IsButtonDown((int)ButtonMap.Left);
+		int controlHeld = joy.IsButtonDown((int)ButtonMap.Top) ? 5 : 1;
+		if (joy.IsButtonPressed((int)ButtonMap.DpadL))
+		{
+			MoveCursor(-controlHeld, shiftHeld);
+			UpdateDisplay();
+			return;
+		}
+		if (joy.IsButtonPressed((int)ButtonMap.DpadR))
+		{
+			MoveCursor(controlHeld, shiftHeld);
+			UpdateDisplay();
+			return;
+		}
+	}
+
+	void MoveCursor(int moveBy, bool shiftHeld)
+	{
+		if (moveBy == 0) return;
+		if (shiftHeld)
+		{
+			// ill worry about this later
+			return;
+		}
+
+		if (_cursorLength > 0)
+		{
+			if (moveBy > 0)
+				_cursorPosition += (int)_cursorLength;
+			_cursorLength = 0;
+			return;
+		}
+
+		_cursorPosition += moveBy;
+		_cursorPosition = int.Clamp(_cursorPosition, 0, _sentence.Count);
 	}
 
 	void ParseSentence(string text)
