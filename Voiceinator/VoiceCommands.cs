@@ -8,7 +8,8 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff", "caliph", "goliph", "golif"];
+	static readonly string[] _autoAliases = ["map", "maps"];
+	//static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff", "caliph", "goliph", "golif"];
 	static readonly string[] _popAliases = ["pop", "bob", "bop", "pot"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
 	static VoiceCommands()
@@ -163,6 +164,13 @@ public class VoiceCommands
 			output.Add(new(OutputAction.ActType.NoSpace));
 			output.Add(new(first?"\"\"":"\""));
 			});
+		addFormat(["code"], 
+		(s, output) => output.Add(new(s)), 
+		(s, output) => output.Add(new("`"+s)),
+		(output, first) => {
+			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(first?"``":"`"));
+			});
 		addFormat(["spoiler"], 
 		(s, output) => output.Add(new(s)), 
 		(s, output) => output.Add(new("||"+s)),
@@ -270,16 +278,25 @@ public class VoiceCommands
 				"or" => "r",
 				"you" => "u",
 				"why" => "y",
+				"zee" => "z",
 
 				"comma" => ",",
 				"dot" => ".",
+				"point" => ".",
+				"points" => ".",
 				"space" => " ",
+				"at" => "@",
+				"minus" => "-",
+				"dash" => "-",
+				"plus" => "+",
+				"slash" => "/",
 
 				"zero" => "0",
 				"one" => "1",
 				"two" => "2",
 				"to" => "2",
 				"three" => "3",
+				"free" => "3",
 				"four" => "4",
 				"five" => "5",
 				"six" => "6",
@@ -398,7 +415,7 @@ public class VoiceCommands
 			_commandStack.Push(new());
 			return;
 		}
-		if(_popAliases.Contains(word) && args.Count == 0)
+		if(inCommand && _popAliases.Contains(word) && args.Count == 0)
 		{
 			_commandStack.Pop();
 			if(_commandStack.Count > 0)

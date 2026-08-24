@@ -62,17 +62,6 @@ public class ControllerListener : UIElement
             SetMenu(Menus.MainMenu(this), null);
         }
 
-		if (joy.IsButtonPressed((int)ButtonMap.BumpR))
-		{
-			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
-			SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.A+3);
-		}
-		if (joy.IsButtonReleased((int)ButtonMap.BumpR))
-		{
-			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.A+3);
-			SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
-		}
-
 		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
 		{
 			ClearMenus();

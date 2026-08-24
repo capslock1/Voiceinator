@@ -16,7 +16,7 @@ public class TranscriberMenu : UIElement
 	UIElement _wordsHolder = new();
 	UIElement _whitespace = new(new(0,0,1,0.01f));
 	List<UIElement> _resultText = new();
-	UIElement? _waitingForModel;
+	TextBox? _waitingForModel;
 	List<string> _sentence = new();
 	List<VoiceCommands.OutputAction> _actions = new();
 	VoiceCommands _commandsState = new();
@@ -26,7 +26,7 @@ public class TranscriberMenu : UIElement
 
 	public TranscriberMenu(ControllerListener owner)
 	{
-		if(!ParakeetListener.FinishedLoading)
+		if(ParakeetListener.LoadState != ParakeetListener.ListenerState.Ready)
 			UIChildren.Add(_waitingForModel = new TextBox("Waiting for transcriber to load...", Color4.White, Color4.Black){Scale = 1});
 
 		UIChildren.Add(new ColorRectangle(new(0, .5f, 1, 1), new(0, 0, 0, .5f)));
@@ -89,8 +89,18 @@ public class TranscriberMenu : UIElement
 	[OnFrameUpdate]
 	void Update(FrameUpdateArgs args)
 	{
-		if(!ParakeetListener.FinishedLoading)
+		if(ParakeetListener.LoadState != ParakeetListener.ListenerState.Ready)
+		{
+			_waitingForModel?.Text = ParakeetListener.LoadState switch
+			{
+				ParakeetListener.ListenerState.WaitingPython => "Waiting for python to load...",
+				ParakeetListener.ListenerState.WaitingModel => "Waiting for model to load... (may take a while on first use)",
+				ParakeetListener.ListenerState.ErrorPython => "Python error! Make sure python 3.10 or above is installed",
+				ParakeetListener.ListenerState.ErrorModel => "Model error! Make sure onnx_asr is installed",
+				_ => "Well, something went wrong",
+			};
 			return;
+		}
 
 		_waitingForModel?.Destroy();
 		_waitingForModel = null;

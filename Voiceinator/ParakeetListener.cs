@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
@@ -6,12 +7,13 @@ using System.Threading.Tasks;
 using NAudio.Wave;
 using Python.Runtime;
 using SlopperEngine.Core;
+using System.IO;
 
 namespace Voiceinator;
 
 public static class ParakeetListener
 {
-	public static bool FinishedLoading => _model != null; 
+	public static ListenerState LoadState {get; private set;} = ListenerState.WaitingPython;
 	public static ConcurrentQueue<string> VoiceOutput = new();
     static dynamic? _model;
 	public static bool Recording => _recording;
@@ -34,26 +36,43 @@ public static class ParakeetListener
     
 	static void Init()
 	{
-		System.Console.WriteLine("Parakeet test");
-		Runtime.PythonDLL = "python310.dll";
-		PythonEngine.Initialize();
-		PythonEngine.BeginAllowThreads();
+		try
+		{
+			Runtime.PythonDLL = "python310.dll";
+			PythonEngine.Initialize();
+			PythonEngine.BeginAllowThreads();
+		}
+		catch
+		{
+			LoadState = ListenerState.ErrorPython;
+			return;			
+		}
         
 		var _ = Py.GIL();
-		System.Console.WriteLine("python imported");
-		dynamic onnx = Py.Import("onnx_asr");
-        dynamic vad = onnx.load_vad("silero");
-        _model = onnx.load_model("nemo-parakeet-tdt-0.6b-v3").with_vad(vad);
+		LoadState = ListenerState.WaitingModel;
+
+		try
+		{
+			dynamic onnx = Py.Import("onnx_asr");
+			dynamic vad = onnx.load_vad("silero");
+			_model = onnx.load_model("nemo-parakeet-tdt-0.6b-v3").with_vad(vad);
+		}
+		catch
+		{
+			LoadState = ListenerState.ErrorModel;
+			return;
+		}
 
         //https://istupakov.github.io/onnx-asr/usage/#tensorrt
 
-		System.Console.WriteLine("Model loaded");
+		LoadState = ListenerState.Ready;
 
 		_.Dispose();
 		Thread.Sleep(Timeout.Infinite);
     }
 	public static void StartListen()
 	{
+		if(_model == null) return;
 		lock(_model!)
 		{
 			using var _ = Py.GIL();
@@ -65,6 +84,7 @@ public static class ParakeetListener
 
 	public static void StopListen()
 	{
+		if(_model == null) return;
 		List<float> l;
 		float amp;
 		lock(_model!)
@@ -119,5 +139,14 @@ public static class ParakeetListener
 				}
 			}
 		}
+	}
+
+	public enum ListenerState
+	{
+		WaitingPython,
+		WaitingModel,
+		ErrorPython,
+		ErrorModel,
+		Ready
 	}
 }
