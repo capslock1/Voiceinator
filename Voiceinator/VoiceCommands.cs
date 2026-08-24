@@ -8,7 +8,7 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] _autoAliases = ["map", "maps"];
+	static readonly string[] _autoAliases = ["map", "maps", "mapped"];
 	//static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff", "caliph", "goliph", "golif"];
 	static readonly string[] _popAliases = ["pop", "bob", "bop", "pot"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
@@ -29,7 +29,7 @@ public class VoiceCommands
 		addPunct(["at"], "@", false, false);
 
 		addPunct(["equals"], "=", true, true);
-		addPunct(["larger", "greater"], ">", true, true);
+		addPunct(["larger", "greater", "grader"], ">", true, true);
 		addPunct(["smaller", "lesser"], "<", true, true);
 		addPunct(["plus"], "+", true, true);
 		addPunct(["minus", "miners"], "-", true, true);
@@ -50,6 +50,14 @@ public class VoiceCommands
 		});
 		addComm(["send", "sand", "enter", "entry", "enterprise", "entered"], (owner, args, output, forceEnd) => 
 		{
+			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
+			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
+		addComm(["scope"], (owner, args, output, forceEnd) => 
+		{
+			output.Add(new("{"));
 			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
 			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
 			output.Add(new(OutputAction.ActType.NoSpace));

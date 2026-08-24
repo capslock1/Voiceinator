@@ -21,8 +21,9 @@ public class TranscriberMenu : UIElement
 	List<VoiceCommands.OutputAction> _actions = new();
 	VoiceCommands _commandsState = new();
 	int _cursorPosition;
-	uint _cursorLength;
+	int _cursorLength;
 	bool _cursorAnchorLeft;
+	TextCursor _cursorRenderer = new();
 
 	public TranscriberMenu(ControllerListener owner)
 	{
@@ -39,6 +40,8 @@ public class TranscriberMenu : UIElement
 			Wrap = true
 		};
 		UIChildren.Add(_wordsHolder);
+		if(ParakeetListener.LoadState == ParakeetListener.ListenerState.Ready)
+			_wordsHolder.UIChildren.Add(_cursorRenderer);
 
 		SetControllerMenus(false, false, false);
 
@@ -72,9 +75,12 @@ public class TranscriberMenu : UIElement
 
 	void ClearMenus()
 	{
+		_cursorPosition = 0;
+		_cursorLength = 0;
 		_sentence.Clear();
 		_actions.Clear();
 		_whitespace.Remove();
+		_cursorRenderer.Remove();
 		foreach(var obj in _resultText) obj.Destroy();
 		_resultText.Clear();
 
@@ -84,6 +90,7 @@ public class TranscriberMenu : UIElement
 		_wordsHolder.Destroy();
 		UIChildren.Add(_wordsHolder = new());
 		_wordsHolder.Layout.Value = layout;
+		_wordsHolder.UIChildren.Add(_cursorRenderer);
 	}
 
 	[OnFrameUpdate]
@@ -102,8 +109,12 @@ public class TranscriberMenu : UIElement
 			return;
 		}
 
-		_waitingForModel?.Destroy();
-		_waitingForModel = null;
+		if (_waitingForModel is not null)
+		{
+			_wordsHolder.UIChildren.Add(_cursorRenderer);
+			_waitingForModel.Destroy();
+			_waitingForModel = null;
+		}
 		
 		if(!ParakeetListener.VoiceOutput.TryDequeue(out var t))
 			return;
@@ -125,6 +136,7 @@ public class TranscriberMenu : UIElement
 		indexStackChange.Add((int.MaxValue, 0));
 		_commandsState.WordsRanOut(_actions);
 
+		_cursorRenderer.Remove();
 		_whitespace.Remove();
 		foreach(var obj in _resultText) obj.Destroy();
 		_resultText.Clear();
@@ -147,9 +159,17 @@ public class TranscriberMenu : UIElement
 			if (i >= _cursorPosition && i < _cursorLength + _cursorPosition && _cursorLength != 0)
 			{
 				if (b.UIChildren.Count != 0) continue;
-				b.UIChildren.Add(new ColorRectangle(new(-.2f,-.2f,1.2f,1.2f), new(.5f, .7f, .9f, .5f)));
+				b.UIChildren.Add(new ColorRectangle(new(0,-.2f,1,1.2f), new(.5f, .7f, .9f, .5f)));
 			}
-			else b.UIChildren.FirstOfType<UIElement>()?.Destroy();
+			else b.UIChildren.FirstOfType<ColorRectangle>()?.Destroy();
+		}
+
+		if (_cursorLength == 0)
+		{
+			var words = _wordsHolder.UIChildren;
+			if (_cursorPosition >= words.Count)
+				_wordsHolder.UIChildren.Add(_cursorRenderer);
+			else words[int.Clamp(_cursorPosition, 0, words.Count-1)].UIChildren.Add(_cursorRenderer);
 		}
 
 		_wordsHolder.UIChildren.Add(_whitespace);
@@ -190,20 +210,57 @@ public class TranscriberMenu : UIElement
 		if (moveBy == 0) return;
 		if (shiftHeld)
 		{
-			// ill worry about this later
+			if (_cursorLength == 0)
+				_cursorAnchorLeft = moveBy > 0;
+
+			if (_cursorAnchorLeft)
+			{
+				_cursorLength += moveBy;
+			}
+			else
+			{
+				_cursorLength -= moveBy;
+				_cursorPosition += moveBy;
+			}
+			int selectionOverflow = _cursorPosition + _cursorLength - _sentence.Count;
+			if (selectionOverflow > 0)
+				_cursorLength -= selectionOverflow;
+			if (_cursorLength < 0)
+			{
+				_cursorAnchorLeft = !_cursorAnchorLeft;
+				_cursorPosition += _cursorLength;
+				_cursorLength = int.Abs(_cursorLength);
+			}
+			if (_cursorPosition < 0)
+			{
+				_cursorLength += _cursorPosition;
+				_cursorPosition = 0;
+			}
 			return;
 		}
 
 		if (_cursorLength > 0)
 		{
 			if (moveBy > 0)
-				_cursorPosition += (int)_cursorLength;
+				_cursorPosition += _cursorLength;
 			_cursorLength = 0;
 			return;
 		}
 
 		_cursorPosition += moveBy;
 		_cursorPosition = int.Clamp(_cursorPosition, 0, _sentence.Count);
+	}
+
+	void TypeOnCursor(string text)
+	{
+		if (_cursorLength > 0)
+		{
+			_sentence.RemoveRange(_cursorPosition, _cursorLength);
+			_cursorLength = 0;
+		}
+
+		_sentence.Insert(_cursorPosition, text);
+		_cursorPosition++;
 	}
 
 	void ParseSentence(string text)
@@ -214,7 +271,7 @@ public class TranscriberMenu : UIElement
 			var trueWord = RemovePunct(word.ToLower());
 			if(string.IsNullOrEmpty(trueWord)) continue;
 
-			_sentence.Add(trueWord);
+			TypeOnCursor(trueWord);
 		}
 	}
 
@@ -252,5 +309,37 @@ public class TranscriberMenu : UIElement
 				case '.':return true;
 			}
 		}
+	}
+
+	private class TextCursor : UIElement
+	{
+		float _time;
+		ColorRectangle _colour;
+		
+		public TextCursor() : base(new (0,0,0,1))
+		{
+			UIChildren.Add(_colour = new(){Color = Menus.ForegrEnabled});
+		}
+
+		[OnFrameUpdate]
+		void Update(FrameUpdateArgs args)
+		{
+			const float BlinkTime = 0.25f;
+
+			_time += args.DeltaTime;
+			if (_time > BlinkTime)
+			{
+				_time = 0;
+				_colour.Color = _colour.Color == Menus.ForegrEnabled ? Menus.BackgrEnabled : Menus.ForegrEnabled;
+			}
+		}
+
+		[OnRegister]
+		void Register()
+		{
+			LocalShape = new (0,0,0,1);
+		}
+		
+		protected override UIElementSize GetSizeConstraints() => new(Alignment.Max, Alignment.Min, 2, 16, 2, 16);
 	}
 }
