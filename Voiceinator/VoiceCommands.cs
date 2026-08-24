@@ -8,7 +8,7 @@ namespace Voiceinator;
 
 public class VoiceCommands
 {
-	static readonly string[] _autoAliases = ["map", "maps", "mapped"];
+	public static readonly string[] AutoAliases = ["map", "maps", "mapped"];
 	//static readonly string[] _autoAliases = ["auto", "otto", "arno", "aldo", "alto", "glyph", "lif", "goliath", "bliff", "caliph", "goliph", "golif"];
 	static readonly string[] _popAliases = ["pop", "bob", "bop", "pot"];
 	static readonly ReadOnlyDictionary<string, Command> _allCommands;
@@ -27,6 +27,12 @@ public class VoiceCommands
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
 		addPunct(["at"], "@", false, false);
+		addPunct(["backslash"], "\\", false, false);
+		addPunct(["apostrophe"], "'", false, false);
+		addPunct(["hat"], "#", false, false);
+		addPunct(["pound", "hashtag"], "#", false, false);
+		addPunct(["percent"], "%", false, false);
+		addPunct(["dollar"], "$", false, false);
 
 		addPunct(["equals"], "=", true, true);
 		addPunct(["larger", "greater", "grader"], ">", true, true);
@@ -38,7 +44,11 @@ public class VoiceCommands
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", true, false);
 		addPunct(["unquote"], "\"");
 		addPunct(["space"], " ", false, false);
-		addPunct(["nospace"], "", false, false);
+		addComm(["nospace"],  (owner, args, output, forceEnd) => 
+		{
+			output.Add(new(OutputAction.ActType.NoSpace));
+			return true;
+		});
 		addComm(["line", "white"],  (owner, args, output, forceEnd) => 
 		{
 			output.Add(new(SimulatedInput.Keycodes.Shift, false)); 
@@ -412,7 +422,7 @@ public class VoiceCommands
 			_commandStack.Push(args);
 		}
 
-		if(_autoAliases.Contains(word))
+		if(AutoAliases.Contains(word))
 		{
 			if(args.Count == 0 && inCommand)
 			{

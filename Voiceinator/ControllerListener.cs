@@ -62,10 +62,10 @@ public class ControllerListener : UIElement
             SetMenu(Menus.MainMenu(this), null);
         }
 
-		if(joy.IsButtonReleased((int)ButtonMap.BumpL))
+		if(joy.IsButtonReleased((int)ButtonMap.BumpL) && _transcriberMenu == null)
 		{
 			ClearMenus();
-			_transcriberMenu ??= new(this);
+			_transcriberMenu = new(this);
 			UIChildren.Add(_transcriberMenu);
 		}
 

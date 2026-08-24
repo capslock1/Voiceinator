@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
@@ -24,6 +25,8 @@ public class TranscriberMenu : UIElement
 	int _cursorLength;
 	bool _cursorAnchorLeft;
 	TextCursor _cursorRenderer = new();
+	int _closestAutoBefore;
+	int _closestAutoAfter;
 
 	public TranscriberMenu(ControllerListener owner)
 	{
@@ -43,10 +46,11 @@ public class TranscriberMenu : UIElement
 		if(ParakeetListener.LoadState == ParakeetListener.ListenerState.Ready)
 			_wordsHolder.UIChildren.Add(_cursorRenderer);
 
-		SetControllerMenus(false, false, false);
+		SetControllerMenus(0, false, false);
 
-		void SetControllerMenus(bool keyboard, bool swap, bool append)
+		void SetControllerMenus(int sideMenu, bool swap, bool append)
 		{
+			string operatorMenu = "=!+-*/%<>&^|";
 			owner.SetMenu(new(owner, [
 				new("Listen", a => {
 					ParakeetListener.StopListen();
@@ -59,17 +63,58 @@ public class TranscriberMenu : UIElement
 				}),
 				new("Send (no clear)", a => VoiceCommands.RunCommands(_actions)),
 				new("Clear", a => ClearMenus()),
-				keyboard ? 
-				new("Symbols", a => SetControllerMenus(!keyboard, swap, append)) :
-				new("Keyboard", a => SetControllerMenus(!keyboard, swap, append)),
-				append ?
-				new("Appending", a => SetControllerMenus(keyboard, swap, !append)) :
-				new("Replacing", a => SetControllerMenus(keyboard, swap, !append)),
-				new("Swap", a => SetControllerMenus(keyboard, !swap, append))
+				new("Symbols", a => SetControllerMenus(0, swap, append)),
+				new("Operators", a => SetControllerMenus(2, swap, append)),
+				new("Backspace", a => {
+					if(_sentence.Count < 0) return;
+					if (_cursorLength > 0)
+					{
+						_sentence.RemoveRange(_cursorPosition, _cursorLength);
+						_cursorLength = 0;
+					}
+					else 
+					{
+						_sentence.RemoveAt(int.Clamp(_cursorPosition - 1, 0, _sentence.Count - 1));
+						MoveCursor(-1, false);
+					}
+					UpdateDisplay();
+				}),
 			], Menus.MainMenuShapeLow), 
-			keyboard ? 
-			new(owner, Menus.AlphabetKeyboard(false, swap, c => {}, new("Close menu", a => a.ClearMenus())), Menus.AuxMenuShapeLow) : 
-			new(owner, [new("Close menu", a => a.ClearMenus())], Menus.AuxMenuShapeLow));
+			sideMenu switch
+			{
+				2 => new(owner, new List<MenuItem>([
+					new("Close menu", a => a.ClearMenus()),
+					new ("No space", a => {
+						TypeOnCursor(VoiceCommands.AutoAliases[0]); 
+						TypeOnCursor("nospace"); 
+						UpdateDisplay();}),
+				]).Concat(operatorMenu.Select((c, i) => new MenuItem($"{c}", a => {
+					TypeOnCursor($"{c}"); 
+					UpdateDisplay();
+					}))).ToArray(), Menus.AuxMenuShapeLow),
+				_ => new(owner, [
+					new("Close menu", a => a.ClearMenus()),
+					new ("No space", a => {
+						TypeOnCursor(VoiceCommands.AutoAliases[0]); 
+						TypeOnCursor("nospace"); 
+						UpdateDisplay();}),
+					new ("Pop", a => {
+						TypeOnCursor(VoiceCommands.AutoAliases[0]); 
+						TypeOnCursor("pop"); 
+						UpdateDisplay();}),
+					new ("}", a => {TypeOnCursor("}"); UpdateDisplay();}),
+					new ("{", a => {TypeOnCursor("{"); UpdateDisplay();}),
+					new (">", a => {TypeOnCursor(">"); UpdateDisplay();}),
+					new ("<", a => {TypeOnCursor("<"); UpdateDisplay();}),
+					new (")", a => {TypeOnCursor(")"); UpdateDisplay();}),
+					new ("(", a => {TypeOnCursor("("); UpdateDisplay();}), // flipped because theyre on the bottom
+					new ("char", a => {TypeOnCursor("char"); UpdateDisplay();}),
+					new ("byte", a => {TypeOnCursor("byte"); UpdateDisplay();}),
+					new ("uint", a => {TypeOnCursor("uint"); UpdateDisplay();}),
+					new ("int", a => {TypeOnCursor("int"); UpdateDisplay();}),
+					new ("bool", a => {TypeOnCursor("bool"); UpdateDisplay();}),
+				], Menus.AuxMenuShapeLow),
+			});
 		}
 	}
 
@@ -77,6 +122,8 @@ public class TranscriberMenu : UIElement
 	{
 		_cursorPosition = 0;
 		_cursorLength = 0;
+		_closestAutoBefore = 0;
+		_closestAutoAfter = 0;
 		_sentence.Clear();
 		_actions.Clear();
 		_whitespace.Remove();
@@ -131,7 +178,9 @@ public class TranscriberMenu : UIElement
 		{
 			_commandsState.NextWord(_sentence[i], _actions);
 			if(_commandsState.CommandStackSize != indexStackChange[^1].Item2)
+			{
 				indexStackChange.Add((i, _commandsState.CommandStackSize));
+			}
 		}
 		indexStackChange.Add((int.MaxValue, 0));
 		_commandsState.WordsRanOut(_actions);
@@ -144,6 +193,9 @@ public class TranscriberMenu : UIElement
 		for(int i = _wordsHolder.UIChildren.Count-1; i >= _sentence.Count; i--)
 			_wordsHolder.UIChildren.RemoveByIndex(i);
 		
+		_closestAutoBefore = -int.MaxValue;
+		_closestAutoAfter = int.MaxValue;
+		int cursorPivot = _cursorPosition + (_cursorAnchorLeft ? 0 : _cursorLength);
 		int sentenceCurrentStack = 0;
 		for(int i = 0; i<_sentence.Count; i++)
 		{
@@ -151,6 +203,12 @@ public class TranscriberMenu : UIElement
 			if(i >= _wordsHolder.UIChildren.Count)
 				_wordsHolder.UIChildren.Add(b = new TextBox(_sentence[i]){Scale = 1, BackgroundColor = Menus.BackgrDisabled, TextColor = Menus.ForegrDisabled});
 			else (b = (TextBox)_wordsHolder.UIChildren.GetByIndex(i)).Text = _sentence[i];
+
+			if(VoiceCommands.AutoAliases.Contains(_sentence[i]))
+			{
+				if (i < cursorPivot) _closestAutoBefore = i - cursorPivot;
+				if (i > cursorPivot && _closestAutoAfter == int.MaxValue) _closestAutoAfter = i - cursorPivot;
+			}
 
 			if(indexStackChange[sentenceCurrentStack+1].Item1 <= i) 
 				sentenceCurrentStack++;
@@ -191,15 +249,29 @@ public class TranscriberMenu : UIElement
 	{
 		bool shiftHeld = joy.IsButtonDown((int)ButtonMap.Left);
 		int controlHeld = joy.IsButtonDown((int)ButtonMap.Top) ? 5 : 1;
+		bool findAuto = joy.IsButtonDown((int)ButtonMap.Bottom);
+
 		if (joy.IsButtonPressed((int)ButtonMap.DpadL))
 		{
-			MoveCursor(-controlHeld, shiftHeld);
+			MoveCursor(findAuto ? _closestAutoBefore : -controlHeld, shiftHeld);
 			UpdateDisplay();
 			return;
 		}
 		if (joy.IsButtonPressed((int)ButtonMap.DpadR))
 		{
-			MoveCursor(controlHeld, shiftHeld);
+			MoveCursor(findAuto ? _closestAutoAfter : controlHeld, shiftHeld);
+			UpdateDisplay();
+			return;
+		}
+		if (joy.IsButtonPressed((int)ButtonMap.DpadU))
+		{
+			MoveCursor(-int.MaxValue, shiftHeld);
+			UpdateDisplay();
+			return;
+		}
+		if (joy.IsButtonPressed((int)ButtonMap.DpadD))
+		{
+			MoveCursor(int.MaxValue, shiftHeld);
 			UpdateDisplay();
 			return;
 		}
@@ -208,47 +280,48 @@ public class TranscriberMenu : UIElement
 	void MoveCursor(int moveBy, bool shiftHeld)
 	{
 		if (moveBy == 0) return;
-		if (shiftHeld)
+		if(int.Abs(moveBy) > _sentence.Count) moveBy = int.Sign(moveBy) * _sentence.Count;
+		if (!shiftHeld)
 		{
-			if (_cursorLength == 0)
-				_cursorAnchorLeft = moveBy > 0;
+			if (_cursorLength > 0)
+			{
+				if (moveBy > 0)
+					_cursorPosition += _cursorLength;
+				_cursorLength = 0;
+				return;
+			}
 
-			if (_cursorAnchorLeft)
-			{
-				_cursorLength += moveBy;
-			}
-			else
-			{
-				_cursorLength -= moveBy;
-				_cursorPosition += moveBy;
-			}
-			int selectionOverflow = _cursorPosition + _cursorLength - _sentence.Count;
-			if (selectionOverflow > 0)
-				_cursorLength -= selectionOverflow;
-			if (_cursorLength < 0)
-			{
-				_cursorAnchorLeft = !_cursorAnchorLeft;
-				_cursorPosition += _cursorLength;
-				_cursorLength = int.Abs(_cursorLength);
-			}
-			if (_cursorPosition < 0)
-			{
-				_cursorLength += _cursorPosition;
-				_cursorPosition = 0;
-			}
+			_cursorPosition += moveBy;
+			_cursorPosition = int.Clamp(_cursorPosition, 0, _sentence.Count);
 			return;
 		}
 
-		if (_cursorLength > 0)
-		{
-			if (moveBy > 0)
-				_cursorPosition += _cursorLength;
-			_cursorLength = 0;
-			return;
-		}
+		if (_cursorLength == 0)
+			_cursorAnchorLeft = moveBy > 0;
 
-		_cursorPosition += moveBy;
-		_cursorPosition = int.Clamp(_cursorPosition, 0, _sentence.Count);
+		if (_cursorAnchorLeft)
+		{
+			_cursorLength += moveBy;
+		}
+		else
+		{
+			_cursorLength -= moveBy;
+			_cursorPosition += moveBy;
+		}
+		int selectionOverflow = _cursorPosition + _cursorLength - _sentence.Count;
+		if (selectionOverflow > 0)
+			_cursorLength -= selectionOverflow;
+		if (_cursorLength < 0)
+		{
+			_cursorAnchorLeft = !_cursorAnchorLeft;
+			_cursorPosition += _cursorLength;
+			_cursorLength = int.Abs(_cursorLength);
+		}
+		if (_cursorPosition < 0)
+		{
+			_cursorLength += _cursorPosition;
+			_cursorPosition = 0;
+		}
 	}
 
 	void TypeOnCursor(string text)
