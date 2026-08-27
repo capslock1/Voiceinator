@@ -8,24 +8,24 @@ namespace Voiceinator;
 
 public class DisabledControllerListener : UIElement
 {
-	ControllerInput _controller = new (ControllerLayout.Default);
+	ControllerInput _controller = new(ControllerLayout.FlightStick);
 	TextBox? _holdingShareOptions;
 	float _holdingTimer;
 
-    [OnInputUpdate]
-    void Input(InputUpdateArgs args)
-    {
-        var joy = args.GamepadState.FirstOrDefault(a => a != null);
-        if(joy == null) return;
+	[OnInputUpdate]
+	void Input(InputUpdateArgs args)
+	{
+		var joy = args.GamepadState.FirstOrDefault(a => a != null);
+		if (joy == null) return;
 
 		_controller.Update(joy);
 
-		if(_controller.GetButton(NamedButton.MainMenu).HasFlag(ButtonState.Down) && _controller.GetButton(NamedButton.Undisable).HasFlag(ButtonState.Down))
+		if (_controller.GetButton(NamedButton.Undisable1).HasFlag(ButtonState.Down) && _controller.GetButton(NamedButton.Undisable2).HasFlag(ButtonState.Down))
 		{
 			if (_holdingShareOptions == null)
 			{
 				_holdingShareOptions = new("keep holding :>");
-				UIChildren.Add(_holdingShareOptions);			
+				UIChildren.Add(_holdingShareOptions);
 			}
 		}
 		else
@@ -39,13 +39,13 @@ public class DisabledControllerListener : UIElement
 	[OnFrameUpdate]
 	void Update(FrameUpdateArgs args)
 	{
-		if(_holdingShareOptions != null)
+		if (_holdingShareOptions != null)
 		{
-        	Program.ReFloatWindow();
+			Program.ReFloatWindow();
 			_holdingTimer += args.DeltaTime;
 			float t = _holdingTimer / 3;
 			_holdingShareOptions.TextColor = Color4.White.Multiply(float.Sqrt(t));
-			if(t > 1)
+			if (t > 1)
 			{
 				(Parent as UIElement)!.UIChildren.Add(new ControllerListener());
 				Destroy();

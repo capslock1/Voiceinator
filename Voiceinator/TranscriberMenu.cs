@@ -248,8 +248,8 @@ public class TranscriberMenu : UIElement
 
 	public void InputUpdate(ControllerInput joy)
 	{
-		bool shiftHeld = joy.GetButton(NamedButton.Shift).HasFlag (ButtonState.Down);
-		int controlHeld = joy.GetButton(NamedButton.Control).HasFlag (ButtonState.Down) ? 5 : 1;
+		bool shiftHeld = joy.GetButton(NamedButton.VoiceMenuShift).HasFlag (ButtonState.Down);
+		int controlHeld = joy.GetButton(NamedButton.VoiceMenuControl).HasFlag (ButtonState.Down) ? 5 : 1;
 		bool findAuto = joy.GetButton(NamedButton.VoiceMenuFindAuto).HasFlag (ButtonState.Down);
 
 		if (joy.GetButton(NamedButton.DPadLeft).HasFlag (ButtonState.Pressed))

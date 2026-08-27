@@ -58,6 +58,8 @@ public class Program : ISlopModEvents
 					Windo.AllWindows[i].Close();
 		};
 
+		// mainScene.Children.Add (new TestInput()); return;
+
 		UIElement container = new();
 		mainScene.Children.Add(container);
 		container.UIChildren.Add(new ControllerListener());

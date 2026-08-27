@@ -9,12 +9,12 @@ public class ControllerInput
 	Vector2 _stickMain;
 	Vector2 _stickAux;
 	ButtonState[] _buttons = new ButtonState[(int)NamedButton.BUTTONCOUNT];
-	float[] _previousButtonAxes;
+	bool[] _previousButtonAxes;
 
 	public ControllerInput(ControllerLayout layout)
 	{
 		Layout = layout;
-		_previousButtonAxes = new float [layout.AxisToButtonMap.Length];
+		_previousButtonAxes = new bool [layout.AxisToButtonMap.Length];
 	}
 
 	public ButtonState GetButton(NamedButton button)
@@ -44,11 +44,11 @@ public class ControllerInput
 		{
 			var trigger = Layout.AxisToButtonMap.Span[i];
 			if ((uint)trigger.Item1 >= (uint)_buttons.Length) continue;
-			var triggerValue = joy.GetAxis(trigger.Item2);
-			var res = triggerValue > 0 ? ButtonState.Down : ButtonState.Up;
-			if (_previousButtonAxes[i] < 0 && triggerValue >= 0) res |= ButtonState.Pressed;
-			if (_previousButtonAxes[i] > 0 && triggerValue <= 0) res |= ButtonState.Released;
-			_previousButtonAxes[i] = triggerValue;
+			bool down = float.Abs (joy.GetAxis (trigger.Item2) - trigger.Neutral) > trigger.Range;
+			var res = down ? ButtonState.Down : ButtonState.Up;
+			if (!_previousButtonAxes[i] && down) res |= ButtonState.Pressed;
+			if (_previousButtonAxes[i] && !down) res |= ButtonState.Released;
+			_previousButtonAxes[i] = down;
 			_buttons[(int) trigger.Item1] = res;
 		}
 		_stickMain.X = joy.GetAxis(Layout.MainStick.X);

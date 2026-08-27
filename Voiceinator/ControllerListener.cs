@@ -1,7 +1,6 @@
 
 using System.Linq;
 using OpenTK.Mathematics;
-using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 
@@ -9,10 +8,10 @@ namespace Voiceinator;
 
 public class ControllerListener : UIElement
 {
-    public static float Deadzone = 0.2f;
+    public static float Deadzone = 0.02f;
     public static float MoveSensitivity = 50;
-    public static float ScrollSensitivity = 12.5f;
-    public static float ScrollDirectionDeadzone = 0.4f;
+    public static float ScrollSensitivity = 25f;
+    public static float ScrollDirectionDeadzone = 0.02f;
 
     Vector2 _floatMousePos;
     Vector2 _floatScrollPos;
@@ -24,7 +23,7 @@ public class ControllerListener : UIElement
     ControllerMenu? _auxMenu;
 	TranscriberMenu? _transcriberMenu;
 
-	ControllerInput _controller = new (ControllerLayout.Default);
+	ControllerInput _controller = new (ControllerLayout.FlightStick);
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
@@ -83,7 +82,7 @@ public class ControllerListener : UIElement
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				_controlHeldNoTranscriber = true;
 			}
-			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Pressed))
+			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Released))
 			{
 				_controlHeldNoTranscriber = false;
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
