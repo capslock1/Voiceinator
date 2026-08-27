@@ -26,13 +26,18 @@ public class VoiceCommands
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
+
+		addPunct(["and"], "&", true, true);
 		addPunct(["at"], "@", false, false);
 		addPunct(["backslash"], "\\", false, false);
 		addPunct(["apostrophe"], "'", false, false);
-		addPunct(["hat"], "#", false, false);
+		addPunct(["hat"], "^", false, false);
 		addPunct(["pound", "hashtag"], "#", false, false);
 		addPunct(["percent"], "%", false, false);
 		addPunct(["dollar"], "$", false, false);
+		addPunct(["tilda", "tilde"], "~", false, false);
+		addPunct(["underscore"], "_", false, false);
+		addPunct(["pipe"], "|", false, false);
 
 		addPunct(["equals"], "=", true, true);
 		addPunct(["larger", "greater", "grader"], ">", true, true);

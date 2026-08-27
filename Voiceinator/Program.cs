@@ -9,8 +9,6 @@ using SlopperEngine.UI.Base;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Windo = SlopperEngine.Windowing.Window;
 using OpenTK.Windowing.Desktop;
-using System;
-using System.Text;
 
 public class Program : ISlopModEvents
 {

@@ -1,4 +1,3 @@
-using System;
 using OpenTK.Mathematics;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Display;

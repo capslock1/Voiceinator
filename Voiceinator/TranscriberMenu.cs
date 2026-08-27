@@ -74,6 +74,7 @@ public class TranscriberMenu : UIElement
 					}
 					else 
 					{
+						if(_cursorPosition == 0) return;
 						_sentence.RemoveAt(int.Clamp(_cursorPosition - 1, 0, _sentence.Count - 1));
 						MoveCursor(-1, false);
 					}
