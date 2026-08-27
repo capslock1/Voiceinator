@@ -25,9 +25,9 @@ public class ControllerInput
 
 	public Vector2 GetStick(NamedStick stick)
 	{
-		if (!Layout.SwapMouseStick || stick.HasFlag(NamedStick.Menu))
+		// if (!Layout.SwapMouseStick || stick.HasFlag(NamedStick.Menu))
 			return stick.HasFlag(NamedStick.Main) ? _stickMain : _stickAux;
-		return !stick.HasFlag(NamedStick.Main) ? _stickMain : _stickAux;
+		// return !stick.HasFlag(NamedStick.Main) ? _stickMain : _stickAux;
 	}
 
 	public void Update(JoystickState joy)

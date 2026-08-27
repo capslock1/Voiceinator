@@ -50,6 +50,32 @@ public class ControllerMenu : UIElement
         }
     }
 
+	public void ArrangeForThrottle()
+	{
+		const int ElementsMiddle = 5;
+		const int ElementsSide = 4;
+		const float SideLength = 0.7f;
+		const float SideMargin = (1-SideLength) / 2;
+
+		int middle = int.Min(ElementsMiddle, _optionDisplays.Length);
+		float middleAlign = middle - 2;
+		for (int i = 1; i < middle; i++) // skipping the first one because its centered
+			_optionDisplays[i].LocalShape.Center = new (0.5f, (i-1) / middleAlign);
+
+		int leftOver = _optionDisplays.Length - middle;
+		int left = leftOver > ElementsSide ? leftOver/2 : leftOver;
+		for (int i = middle; i < middle + left; i++)
+			_optionDisplays[i].LocalShape.Center = new (1, (i - middle) / (float)(left-1) * SideLength + SideMargin);
+
+		int right = middle + left;
+		leftOver -= left;
+		for (int i = right; i < _optionDisplays.Length; i++)
+			_optionDisplays[i].LocalShape.Center = new (0, (i - right) / (float)(leftOver-1) * SideLength + SideMargin);
+
+		foreach (var friend in _holder.UIChildren.AllOfType<TextShadow>())
+			friend.Recenter();
+	}
+
     public void Update(Vector2 stick, ButtonState button)
     {
         Program.ReFloatWindow();
@@ -101,6 +127,11 @@ public class ControllerMenu : UIElement
             this.shadower = shadower;
             UIChildren.Add(new ColorRectangle(new(0,0,1,1), new(0,0,0,0.7f)));
         }
+		
+		public void Recenter()
+		{
+			LocalShape.Center = shadower.LocalShape.Center;
+		}
 
         protected override UIElementSize GetSizeConstraints()
         {

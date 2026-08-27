@@ -8,7 +8,8 @@ public readonly record struct ControllerLayout(
 	ReadOnlyMemory<(NamedButton, int, float Neutral, float Range)> AxisToButtonMap,
 	Vector2i MainStick,
 	Vector2i AuxStick,
-	bool SwapMouseStick)
+	bool SwapMenuPositions = false,
+	bool AuxIsThrottle = false)
 {
 	public static readonly ControllerLayout Xbox = new(
 		new (NamedButton, int)[] {
@@ -39,7 +40,7 @@ public readonly record struct ControllerLayout(
 			(NamedButton.MenuConfirmLeft, 4, -1, 1),
 			(NamedButton.MenuConfirmRight, 5, -1, 1),
 		},
-		(0,1), (2,3), false
+		(0,1), (2,3)
 	);
 	public static readonly ControllerLayout FlightStick = new(
 		new (NamedButton, int)[] {
@@ -47,21 +48,21 @@ public readonly record struct ControllerLayout(
 			(NamedButton.ClickMiddle, 1),
 			(NamedButton.ClickRight, 3),
 
-			(NamedButton.MenuConfirmLeft, 8),
-			(NamedButton.MenuConfirmRight, 0),
+			(NamedButton.MenuConfirmLeft, 0),
+			(NamedButton.MenuConfirmRight, 8),
 
 			(NamedButton.MainMenu, 2),
 			(NamedButton.Undisable1, 10),
 			(NamedButton.Undisable2, 11),
 			(NamedButton.VoiceMenu, 9),
 
-			(NamedButton.VoiceMenuFindAuto, 4),
-			(NamedButton.VoiceMenuControl, 5),
-			(NamedButton.VoiceMenuShift, 6),
+			(NamedButton.VoiceMenuControl, 4),
+			(NamedButton.VoiceMenuShift, 5),
+			(NamedButton.VoiceMenuFindAuto, 6),
 
-			(NamedButton.Control, 4),
-			(NamedButton.Shift, 5),
-			(NamedButton.Alt, 6),
+			(NamedButton.Control, 12),
+			(NamedButton.Shift, 13),
+			(NamedButton.Alt, 14),
 			
 			(NamedButton.DPadUp, 15),
 			(NamedButton.DPadRight, 16),
@@ -75,6 +76,6 @@ public readonly record struct ControllerLayout(
 			// (NamedButton.DPadLeft, 9, .71f, .3f),
 			// (NamedButton.DPadUp, 9, 1, .2f),
 		},
-		(6,2), (0,1), true
+		(0,1), (6,2), true, true
 	);
 }

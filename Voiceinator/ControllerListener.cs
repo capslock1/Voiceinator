@@ -36,6 +36,11 @@ public class ControllerListener : UIElement
             _auxMenu?.Destroy();
             _auxMenu = aux;
             UIChildren.Add(aux);
+
+			if(_controller.Layout.SwapMenuPositions)
+				(main.LocalShape, aux.LocalShape) = (aux.LocalShape, main.LocalShape);
+			if(_controller.Layout.AuxIsThrottle)
+				aux.ArrangeForThrottle();
         } 
     }
 
