@@ -24,6 +24,8 @@ public class ControllerListener : UIElement
     ControllerMenu? _auxMenu;
 	TranscriberMenu? _transcriberMenu;
 
+	ControllerInput _controller = new (ControllerLayout.Default);
+
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
         _mainMenu?.Destroy();
@@ -51,18 +53,18 @@ public class ControllerListener : UIElement
     [OnInputUpdate]
     void Input(InputUpdateArgs args)
     {
-        var joy = args.GamepadState.FirstOrDefault(a => a != null);
+        var joystick = args.GamepadState.FirstOrDefault(a => a != null);
+        if(joystick == null) return;
 
-        if(joy == null) return;
-        if(joy.AxisCount < 6) return;
+		_controller.Update(joystick);
 
-        if (joy.IsButtonPressed((int)ButtonMap.Share))
+        if (_controller.GetButton(NamedButton.MainMenu).HasFlag(ButtonState.Pressed))
         {
             ClearMenus();
             SetMenu(Menus.MainMenu(this), null);
         }
 
-		if(joy.IsButtonReleased((int)ButtonMap.BumpL) && _transcriberMenu == null)
+		if(_controller.GetButton(NamedButton.VoiceMenu).HasFlag(ButtonState.Pressed) && _transcriberMenu == null)
 		{
 			ClearMenus();
 			_transcriberMenu = new(this);
@@ -71,17 +73,17 @@ public class ControllerListener : UIElement
 
 		if(_transcriberMenu == null)
 		{
-			if (joy.IsButtonPressed((int)ButtonMap.DpadU)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow);
-			if (joy.IsButtonPressed((int)ButtonMap.DpadL)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow);
-			if (joy.IsButtonPressed((int)ButtonMap.DpadD)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.DownArrow);
-			if (joy.IsButtonPressed((int)ButtonMap.DpadR)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.RightArrow);
+			if (_controller.GetButton(NamedButton.DPadUp).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow);
+			if (_controller.GetButton(NamedButton.DPadLeft).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow);
+			if (_controller.GetButton(NamedButton.DPadDown).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.DownArrow);
+			if (_controller.GetButton(NamedButton.DPadRight).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.RightArrow);
 			
-			if(joy.IsButtonPressed((int)ButtonMap.Top))
+			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Pressed))
 			{
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				_controlHeldNoTranscriber = true;
 			}
-			if(joy.IsButtonReleased((int)ButtonMap.Top))
+			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Pressed))
 			{
 				_controlHeldNoTranscriber = false;
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
@@ -99,7 +101,7 @@ public class ControllerListener : UIElement
 
         if(_mainMenu == null && _transcriberMenu == null)
         {
-            SimulateMouseInput(joy);
+            SimulateMouseInput();
             return;
         }
 		else 
@@ -116,29 +118,18 @@ public class ControllerListener : UIElement
             }
         }
 
-        Vector2 axis1 = new(joy.GetAxis(0), -joy.GetAxis(1));
-        Vector2 axis2 = new(joy.GetAxis(2), -joy.GetAxis(3));
+        _mainMenu?.Update(_controller.GetStick(NamedStick.MenuMain), _controller.GetButton(NamedButton.MenuConfirmLeft));
+        _auxMenu?.Update(_controller.GetStick(NamedStick.MenuAux), _controller.GetButton(NamedButton.MenuConfirmRight));
 
-        if(axis1.LengthSquared > 1) axis1.Normalize();
-        if(axis2.LengthSquared > 1) axis2.Normalize();
-
-        _mainMenu?.Update(axis1, joy.GetAxis(4));
-        _auxMenu?.Update(axis2, joy.GetAxis(5));
-
-		_transcriberMenu?.InputUpdate(joy);
+		_transcriberMenu?.InputUpdate(_controller);
     }
 
-    void SimulateMouseInput(JoystickState joy)
+    void SimulateMouseInput()
     {
-        Vector2 axis1 = new(joy.GetAxis(0), -joy.GetAxis(1));
-        Vector2 axis2 = new(joy.GetAxis(2), -joy.GetAxis(3));
+        Vector2 axis1 = _controller.GetStick (NamedStick.MouseMove);
+        Vector2 axis2 = _controller.GetStick (NamedStick.MouseScroll);
 
         float moveMag = axis1.Length;
-        if(moveMag > 1)
-        {
-            axis1.Normalize();
-            moveMag = 1;
-        }
         if(moveMag > Deadzone)
         {
             axis1 *= moveMag - Deadzone;
@@ -154,11 +145,6 @@ public class ControllerListener : UIElement
         }
 
         moveMag = axis2.Length;
-        if(moveMag > 1)
-        {
-            axis2.Normalize();
-            moveMag = 1;
-        }
         if(moveMag > Deadzone)
         {
             float absX = float.Abs(axis2.X);
@@ -176,37 +162,37 @@ public class ControllerListener : UIElement
             }
         }
 
-        if(joy.IsButtonPressed((int)ButtonMap.Left))
+        if(_controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Left);
-        if(joy.IsButtonReleased((int)ButtonMap.Left))
+        if(_controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Left);
             
-        if(joy.IsButtonPressed((int)ButtonMap.Bottom))
+        if(_controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Middle);
-        if(joy.IsButtonReleased((int)ButtonMap.Bottom))
+        if(_controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Middle);
             
-        if(joy.IsButtonPressed((int)ButtonMap.Right))
+        if(_controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Right);
-        if(joy.IsButtonReleased((int)ButtonMap.Right))
+        if(_controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Right);
 
-        if(joy.GetAxis(4) > 0 && !_shiftHeldNoTranscriber)
+        if(_controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && !_shiftHeldNoTranscriber)
         {
             SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
             _shiftHeldNoTranscriber = true;
         }
-        if(joy.GetAxis(4) <= 0 && _shiftHeldNoTranscriber)
+        if(!_controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && _shiftHeldNoTranscriber)
         {
             _shiftHeldNoTranscriber = false;
             SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
         }
-        if(joy.GetAxis(5) > 0 && !_altHeldNoTranscriber)
+        if(_controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && !_altHeldNoTranscriber)
         {
             SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Alt);
             _altHeldNoTranscriber = true;
         }
-        if(joy.GetAxis(5) <= 0 && _altHeldNoTranscriber)
+        if(!_controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && _altHeldNoTranscriber)
         {
             _altHeldNoTranscriber = false;
             SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Alt);

@@ -246,31 +246,31 @@ public class TranscriberMenu : UIElement
 		}
 	}
 
-	public void InputUpdate(JoystickState joy)
+	public void InputUpdate(ControllerInput joy)
 	{
-		bool shiftHeld = joy.IsButtonDown((int)ButtonMap.Left);
-		int controlHeld = joy.IsButtonDown((int)ButtonMap.Top) ? 5 : 1;
-		bool findAuto = joy.IsButtonDown((int)ButtonMap.Bottom);
+		bool shiftHeld = joy.GetButton(NamedButton.Shift).HasFlag (ButtonState.Down);
+		int controlHeld = joy.GetButton(NamedButton.Control).HasFlag (ButtonState.Down) ? 5 : 1;
+		bool findAuto = joy.GetButton(NamedButton.VoiceMenuFindAuto).HasFlag (ButtonState.Down);
 
-		if (joy.IsButtonPressed((int)ButtonMap.DpadL))
+		if (joy.GetButton(NamedButton.DPadLeft).HasFlag (ButtonState.Pressed))
 		{
 			MoveCursor(findAuto ? _closestAutoBefore : -controlHeld, shiftHeld);
 			UpdateDisplay();
 			return;
 		}
-		if (joy.IsButtonPressed((int)ButtonMap.DpadR))
+		if (joy.GetButton(NamedButton.DPadRight).HasFlag (ButtonState.Pressed))
 		{
 			MoveCursor(findAuto ? _closestAutoAfter : controlHeld, shiftHeld);
 			UpdateDisplay();
 			return;
 		}
-		if (joy.IsButtonPressed((int)ButtonMap.DpadU))
+		if (joy.GetButton(NamedButton.DPadUp).HasFlag (ButtonState.Pressed))
 		{
 			MoveCursor(-int.MaxValue, shiftHeld);
 			UpdateDisplay();
 			return;
 		}
-		if (joy.IsButtonPressed((int)ButtonMap.DpadD))
+		if (joy.GetButton(NamedButton.DPadDown).HasFlag (ButtonState.Pressed))
 		{
 			MoveCursor(int.MaxValue, shiftHeld);
 			UpdateDisplay();

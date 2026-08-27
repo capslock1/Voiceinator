@@ -8,6 +8,7 @@ namespace Voiceinator;
 
 public class DisabledControllerListener : UIElement
 {
+	ControllerInput _controller = new (ControllerLayout.Default);
 	TextBox? _holdingShareOptions;
 	float _holdingTimer;
 
@@ -15,11 +16,11 @@ public class DisabledControllerListener : UIElement
     void Input(InputUpdateArgs args)
     {
         var joy = args.GamepadState.FirstOrDefault(a => a != null);
-
         if(joy == null) return;
-        if(joy.AxisCount < 6) return;
 
-		if(joy.IsButtonDown((int)ButtonMap.Share) && joy.IsButtonDown((int)ButtonMap.Options))
+		_controller.Update(joy);
+
+		if(_controller.GetButton(NamedButton.MainMenu).HasFlag(ButtonState.Down) && _controller.GetButton(NamedButton.Undisable).HasFlag(ButtonState.Down))
 		{
 			if (_holdingShareOptions == null)
 			{

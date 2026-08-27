@@ -14,7 +14,6 @@ public class ControllerMenu : UIElement
     readonly ControllerListener _owner;
     readonly UIElement _cursor;
 
-    float _triggerLastFrame = -1;
 	int _indexForceHold = -1;
 
     public ControllerMenu(ControllerListener owner, MenuItem[] options, Box2 shape) : base(shape)
@@ -51,7 +50,7 @@ public class ControllerMenu : UIElement
         }
     }
 
-    public void Update(Vector2 stick, float trigger)
+    public void Update(Vector2 stick, ButtonState button)
     {
         Program.ReFloatWindow();
 		
@@ -72,20 +71,19 @@ public class ControllerMenu : UIElement
             }
         }
 		if(_indexForceHold > -1) indexOfClosest = _indexForceHold;
-        _optionDisplays[indexOfClosest].BackgroundColor = trigger > 0 ? Menus.ForegrEnabled : Menus.BackgrEnabled;
-        _optionDisplays[indexOfClosest].TextColor = trigger > 0 ? Menus.BackgrEnabled : Menus.ForegrEnabled;
+        _optionDisplays[indexOfClosest].BackgroundColor = button.HasFlag (ButtonState.Down) ? Menus.ForegrEnabled : Menus.BackgrEnabled;
+        _optionDisplays[indexOfClosest].TextColor = button.HasFlag (ButtonState.Down) ? Menus.BackgrEnabled : Menus.ForegrEnabled;
 
-        if(_triggerLastFrame < 0 && trigger >= 0 && _options[indexOfClosest].OnStartSelect != null)
+        if(button.HasFlag (ButtonState.Pressed) && _options[indexOfClosest].OnStartSelect != null)
         {
             _options[indexOfClosest].OnStartSelect!(_owner);
 			_indexForceHold = indexOfClosest;
         }
-        if(_triggerLastFrame > 0 && trigger <= 0)
+        if(button.HasFlag (ButtonState.Released))
         {
             _options[indexOfClosest].OnSelect?.Invoke(_owner);
 			_indexForceHold = -1;
         }
-        _triggerLastFrame = trigger;
     }
 
 	protected override void OnDestroyed()
