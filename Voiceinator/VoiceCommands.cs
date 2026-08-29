@@ -18,9 +18,11 @@ public class VoiceCommands
 		foreach(var word in _popAliases)
 			commands.Add(word, (owner, args, output, forceEnd) => throw new Exception($"{word} may not be read from allCommands!"));
 
+		OutputAction noSpace = new(OutputAction.ActType.NoSpace);
+
 		addPunct(["period"], ".");
 		addPunct(["ellipsies", "ellipses"], "...");
-		addPunct(["dot", "axis", "access"], ".", false, false);
+		addPunct(["dot", "axis", "access", "dots"], ".", false, false);
 		addPunct(["comma", "come", "coma", "con", "karma", "kama"], ",");
 		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled", "yellow"], "!");
 		addPunct(["question"], "?");
@@ -51,31 +53,26 @@ public class VoiceCommands
 		addPunct(["space"], " ", false, false);
 		addComm(["nospace"],  (owner, args, output, forceEnd) => 
 		{
-			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(noSpace);
 			return true;
 		});
 		addComm(["line", "white"],  (owner, args, output, forceEnd) => 
 		{
-			output.Add(new(SimulatedInput.Keycodes.Shift, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
-			output.Add(new(SimulatedInput.Keycodes.Shift, true)); 
-			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(OutputAction.ActType.NewLine));
+			output.Add(noSpace);
 			return true;
 		});
 		addComm(["send", "sand", "enter", "entry", "enterprise", "entered"], (owner, args, output, forceEnd) => 
 		{
-			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
-			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(OutputAction.ActType.PressEnter));
+			output.Add(noSpace);
 			return true;
 		});
 		addComm(["scope"], (owner, args, output, forceEnd) => 
 		{
 			output.Add(new("{"));
-			output.Add(new(SimulatedInput.Keycodes.Enter, false)); 
-			output.Add(new(SimulatedInput.Keycodes.Enter, true)); 
-			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(new(OutputAction.ActType.PressEnter));
+			output.Add(noSpace);
 			return true;
 		});
 		addComm(["paste", "haste"],  (owner, args, output, forceEnd) => 
@@ -84,144 +81,104 @@ public class VoiceCommands
 			output.Add(new(SimulatedInput.Keycodes.A+21, false)); 
 			output.Add(new(SimulatedInput.Keycodes.A+21, true)); 
 			output.Add(new(SimulatedInput.Keycodes.Control, true)); 
-			output.Add(new(OutputAction.ActType.NoSpace));
+			output.Add(noSpace);
 			return true;
 		});
 		
-		addFormat(["upper", "ucker", "caps"], (s, o) => o.Add(new(s.ToUpper())));
-		addFormat(["title"], (s, output) =>
+		addComm(["spell", "spill"], (owner, args, output, forceEnd) => 
 		{
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
+			if(!forceEnd) return false;
+
+			string res = "";
+			for(int i = 1; i < args.Count; i++)
 			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
+				var w = args[i];
+				if (w.AsUnicode == "space")
+				{
+					addRes();
+					continue;
+				}
+				if(w.Type == OutputAction.ActType.Word)
+				{
+					res += spellingFirstCharacter(w.AsUnicode!);
+					continue;
+				}
+				addRes();
+				output.Add(w);
 			}
-		});
-		addFormat(["concatenate", "concatenates", "connect", "connects"], (s, output) =>
-		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(s));
-		}, (s, output) => output.Add(new(s)));
-		addFormat(["spell"], (s, output) =>
-		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(spellingFirstCharacter(s)));
-		}, (s, output) => output.Add(new(spellingFirstCharacter(s))));
-		addFormat(["sentence"], (s, output) =>
-		{
-			output.Add(new(s));
-		}, (s, output) =>
-		{
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
+			addRes();
+			return true;
+
+			void addRes()
 			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
+				if(res.Length == 0) return;
+				output.Add(new(res));
+				res = "";
 			}
 		});
 
-		addFormat(["pascal", "paschal", "public"], (s, output) =>
+		addFormat(["flat", "default", "normal"], "flat case", null);
+		addFormat(["upper", "ucker", "caps"], "UPPER CASE", (w, first) => (w.ToUpper(), false));
+		addFormat(["title"], "Title Case", (w, first) => 
 		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
-			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
-			}
-		}, (s, output) =>
+			string res = w.Substring(0,1).ToUpper();
+			if(w.Length > 1) res += w.Substring(1);
+			return (res, false);
+		});
+		addFormat(["concatenate", "concatenates", "connect", "connects"], "connectwords", (w, first) => (w, true));
+		addFormat(["sentence"], "Sentence case", (w, first) => 
 		{
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
-			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
-			}
+			if (!first) return (w, false);
+			string res = w.Substring(0,1).ToUpper();
+			if(w.Length > 1) res += w.Substring(1);
+			return (res, false);
 		});
 
-		addFormat(["camel", "protected", "local"], (s, output) =>
+		addFormat(["pascal", "paschal", "public"], "PascalCase", (w, first) => 
 		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
-			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
-			}
-		}, (s, output) => output.Add(new(s)));
+			string res = w.Substring(0,1).ToUpper();
+			if(w.Length > 1) res += w.Substring(1);
+			return (res, !first);
+		});
+
+		addFormat(["camel", "protected", "local"], "camelCase", (w, first) => 
+		{
+			if (first) 
+				return (w, false);
+			string res = w.Substring(0,1).ToUpper();
+			if(w.Length > 1) res += w.Substring(1);
+			return (res, true);
+		});
 		
-		addFormat(["private"], (s, output) =>
+		addFormat(["private"], "_underscoreCase", (w, first) => 
 		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(s.Substring(0,1).ToUpper()));
-			if(s.Length > 1)
-			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s.Substring(1)));
-			}
-		}, (s, output) => output.Add(new("_"+s)));
+			if (first) 
+				return ('_'+w, false);
+			string res = w.Substring(0,1).ToUpper();
+			if(w.Length > 1) res += w.Substring(1);
+			return (res, true);
+		});
 		
-		addFormat(["snake"], (s, output) =>
+		addFormat(["snake"], "snake_case", (w, first) => 
 		{
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new("_"));
-			if(s.Length > 1)
-			{
-				output.Add(new(OutputAction.ActType.NoSpace));
-				output.Add(new(s));
-			}
-		}, (s, output) => output.Add(new(s)));
+			if (first) return (w, false);
+			return ('_'+w, true);
+		});
 
-		addFormat(["act", "play"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("*"+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"**":"*"));
-			});
-		addFormat(["string", "stream"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("\""+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"\"\"":"\""));
-			});
-		addFormat(["code"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("`"+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"``":"`"));
-			});
-		addFormat(["spoiler"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("||"+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"|| ||":"||"));
-			});
-		addFormat(["parentheses", "parenthesis"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("("+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"()":")"));
-			});
-		addFormat(["brackets"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("{"+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"{}":"}"));
-			});
-		addFormat(["index"], 
-		(s, output) => output.Add(new(s)), 
-		(s, output) => output.Add(new("["+s)),
-		(output, first) => {
-			output.Add(new(OutputAction.ActType.NoSpace));
-			output.Add(new(first?"[]":"]"));
-			});
+		addSurround(["act", "play"], 
+			[new("*"), noSpace],[noSpace, new("*")]);
+		addSurround(["string", "stream"], 
+			[new("\""), noSpace],[noSpace, new("\"")]);
+		addSurround(["code"], 
+			[new("`"), noSpace],[noSpace, new("`")]);
+		addSurround(["spoiler"], 
+			[new("||"), noSpace],[noSpace, new("||")]);
+		addSurround(["parentheses", "parenthesis"], 
+			[new("("), noSpace],[noSpace, new(")")]);
+		addSurround(["brackets"], 
+			[new("{"), noSpace],[noSpace, new("}")]);
+		addSurround(["index"], 
+			[new("["), noSpace],[noSpace, new("]")]);
 
 		_allCommands = commands.AsReadOnly();
 
@@ -231,35 +188,29 @@ public class VoiceCommands
 			commands.Add(s, comm);
 		}
 
-		void addFormat(string[] aliases, Action<string, List<OutputAction>> onWord, Action<string, List<OutputAction>>? onFirst = null, Action<List<OutputAction>, bool>? onLast = null)
+		void addSurround (string[] aliases, OutputAction[] before, OutputAction[] after)
 		{
 			addComm(aliases, (owner, args, output, forceEnd) =>
 			{
 				if(!forceEnd)
 					return false;
 
-				bool firstWordSkipped = false;
-				bool first = true;
-				foreach(var arg in args)
-				{
-					if(arg.Type != OutputAction.ActType.Word)
-					{
-						output.Add(arg);
-						continue;
-					}
+				foreach (var word in before) output.Add (word);
+				for (int i = 1; i < args.Count; i++) output.Add (args[i]);
+				foreach (var word in after) output.Add (word);
 
-					if(firstWordSkipped)
-					{
-						if(onFirst != null && first)
-						{
-							first = false;
-							onFirst(arg.AsUnicode!, output);
-						}
-						else onWord(arg.AsUnicode!, output);
-					}
-					else firstWordSkipped = true;
-				}
-				onLast?.Invoke(output, first);
+				return true;
+			});
+		}
+
+		void addFormat(string[] aliases, string name, TextFormat? format)
+		{
+			addComm(aliases, (owner, args, output, forceEnd) =>
+			{
+				owner.CurrentFormatName = name;
+				owner._currentFormat = format;
+				owner._formatFirstWord = true;
+				owner._suppressFormat = false;
 
 				return true;
 			});
@@ -276,9 +227,9 @@ public class VoiceCommands
 							output.Add(word);
 						else
 						{
-							if(!spaceBefore) output.Add(new(OutputAction.ActType.NoSpace));
+							if(!spaceBefore) output.Add(noSpace);
 							output.Add(new(form));
-							if(!spaceAfter) output.Add(new(OutputAction.ActType.NoSpace));
+							if(!spaceAfter) output.Add(noSpace);
 						}
 					}
 					return true;
@@ -380,6 +331,22 @@ public class VoiceCommands
 				case OutputAction.ActType.NoSpace:
 				addSpace = false;
 				break;
+
+				case OutputAction.ActType.NewLine:
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
+				Thread.Sleep(33);
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Enter);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Enter);
+				Thread.Sleep(33);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
+				Thread.Sleep(33);
+				break;
+
+				case OutputAction.ActType.PressEnter:
+				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Enter);
+				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Enter);
+				Thread.Sleep(33);
+				break;
 			}
 		}
 	}
@@ -406,13 +373,27 @@ public class VoiceCommands
 				case OutputAction.ActType.NoSpace:
 				addSpace = false;
 				break;
+
+				case OutputAction.ActType.NewLine:
+				res.AppendLine();
+				res.AppendLine("[new line]");
+				break;
+
+				case OutputAction.ActType.PressEnter:
+				res.AppendLine();
+				res.AppendLine("[press enter]");
+				break;
 			}
 		}
 		return res.ToString();
 	}
 
 	public int CommandStackSize => _commandStack.Count;
+	public string CurrentFormatName {get; private set;} = "flat case";
 	Stack<List<OutputAction>> _commandStack = new();
+	TextFormat? _currentFormat = null;
+	bool _formatFirstWord = true;
+	bool _suppressFormat = false;
 
 	public void NextWord(string word, List<OutputAction> outputs)
 	{
@@ -429,10 +410,11 @@ public class VoiceCommands
 
 		if(AutoAliases.Contains(word))
 		{
-			if(args.Count == 0 && inCommand)
+			if(args.Count == 0 && inCommand) // command is "auto auto"
 			{
 				_commandStack.TryPop(out _);
-				output.Add(new(word));
+				args = output;
+				addWord();
 				return;
 			}
 			_commandStack.Push(new());
@@ -451,10 +433,35 @@ public class VoiceCommands
 			}
 			return;
 		}
-		args.Add(new(word));
+		addWord();
 
 		if(inCommand && RunCommand(args, output, false))
 			_commandStack.Pop();
+
+		void addWord()
+		{
+			if (word.Length == 0) return;
+
+			if((inCommand && args.Count == 0) || _suppressFormat) // dont format if first argument of command
+				args.Add(new(word));
+			else AddWordFormatted(args, word);
+		}
+	}
+	void AddWordFormatted(List<OutputAction> args, string word)
+	{
+		if(_currentFormat == null)
+		{
+			args.Add(new(word));
+			return;
+		}
+
+		var (transformedWord, connectToPrevious) = _currentFormat(word, _formatFirstWord);
+		_formatFirstWord = false;
+		if (transformedWord.Length == 0) return;
+
+		if (connectToPrevious) 
+			args.Add(new (OutputAction.ActType.NoSpace));
+		args.Add(new(transformedWord));
 	}
 
 	public void WordsRanOut(List<OutputAction> outputs)
@@ -466,6 +473,10 @@ public class VoiceCommands
 			RunCommand(args, outp, true);
 		}
 		_commandStack.Clear(); // Just making sure
+		CurrentFormatName = "flat case";
+		_currentFormat = null;
+		_formatFirstWord = true;
+		_suppressFormat = false;
 	}
 
 	bool RunCommand(List<OutputAction> args, List<OutputAction> output, bool forceEnd)
@@ -506,8 +517,11 @@ public class VoiceCommands
 			Word,
 			Keycode,
 			NoSpace,
+			NewLine,
+			PressEnter,
 		}
 	}
 	
 	public delegate bool Command(VoiceCommands owner, List<OutputAction> inputs, List<OutputAction> output, bool forceEnded);
+	public delegate (string transformedWord, bool connectToPrevious) TextFormat(string word, bool isFirstWord);
 }

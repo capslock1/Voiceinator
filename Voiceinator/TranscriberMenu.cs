@@ -15,6 +15,7 @@ namespace Voiceinator;
 public class TranscriberMenu : UIElement
 {
 	UIElement _wordsHolder = new();
+	TextBox _currentFormatName;
 	UIElement _whitespace = new(new(0,0,1,0.01f));
 	List<UIElement> _resultText = new();
 	TextBox? _waitingForModel;
@@ -45,6 +46,8 @@ public class TranscriberMenu : UIElement
 		UIChildren.Add(_wordsHolder);
 		if(ParakeetListener.LoadState == ParakeetListener.ListenerState.Ready)
 			_wordsHolder.UIChildren.Add(_cursorRenderer);
+
+		UIChildren.Add(_currentFormatName = new("Current format: flat case", Color4.White, Color4.Black){Scale = 1, LocalShape = new(0,.5f,0,.5f)});
 
 		SetControllerMenus(0, false, false);
 
@@ -175,15 +178,23 @@ public class TranscriberMenu : UIElement
 	{		
 		_actions.Clear();
 		List<(int, int)> indexStackChange = [(0,0)];
+		string? formatNameAtCursor = null;
 		for(int i = 0; i < _sentence.Count; i++)
 		{
 			_commandsState.NextWord(_sentence[i], _actions);
 			if(_commandsState.CommandStackSize != indexStackChange[^1].Item2)
-			{
 				indexStackChange.Add((i, _commandsState.CommandStackSize));
+
+			if(i == _cursorPosition || (i >= _cursorPosition && i < _cursorPosition + _cursorLength))
+			{
+				if(formatNameAtCursor is null)
+					formatNameAtCursor = _commandsState.CurrentFormatName;
+				else formatNameAtCursor = "(multiple selected)";
 			}
 		}
 		indexStackChange.Add((int.MaxValue, 0));
+		formatNameAtCursor ??= _commandsState.CurrentFormatName;
+		_currentFormatName.Text = "Current format: " + formatNameAtCursor;
 		_commandsState.WordsRanOut(_actions);
 
 		_cursorRenderer.Remove();
