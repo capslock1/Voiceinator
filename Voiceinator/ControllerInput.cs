@@ -9,12 +9,11 @@ public class ControllerInput
 	Vector2 _stickMain;
 	Vector2 _stickAux;
 	ButtonState[] _buttons = new ButtonState[(int)NamedButton.BUTTONCOUNT];
-	bool[] _previousButtonAxes;
+	bool[] _nextButtons = new bool[(int)NamedButton.BUTTONCOUNT];
 
 	public ControllerInput(ControllerLayout layout)
 	{
 		Layout = layout;
-		_previousButtonAxes = new bool [layout.AxisToButtonMap.Length];
 	}
 
 	public ButtonState GetButton(NamedButton button)
@@ -32,24 +31,25 @@ public class ControllerInput
 
 	public void Update(JoystickState joy)
 	{
+		for (int i = 0; i < _nextButtons.Length; i++) _nextButtons [i] = false;
 		foreach (var but in Layout.ButtonMap.Span)
 		{
 			if ((uint)but.Item1 >= (uint)_buttons.Length) continue;
-			var res = joy.IsButtonDown(but.Item2) ? ButtonState.Down : ButtonState.Up;
-			if (joy.IsButtonPressed (but.Item2)) res = ButtonState.Pressed;
-			if (joy.IsButtonReleased (but.Item2)) res = ButtonState.Released;
-			_buttons[(int) but.Item1] = res;
+			if ((uint)but.Item2 >= (uint)joy.ButtonCount) continue;
+			_nextButtons[(int) but.Item1] |= joy.IsButtonDown(but.Item2);
 		}
-		for(int i = 0; i < Layout.AxisToButtonMap.Span.Length; i++)
+		foreach (var trigger in Layout.AxisToButtonMap.Span)
 		{
-			var trigger = Layout.AxisToButtonMap.Span[i];
 			if ((uint)trigger.Item1 >= (uint)_buttons.Length) continue;
+			if ((uint)trigger.Item2 >= (uint)joy.AxisCount) continue;
 			bool down = float.Abs (joy.GetAxis (trigger.Item2) - trigger.Neutral) > trigger.Range;
-			var res = down ? ButtonState.Down : ButtonState.Up;
-			if (!_previousButtonAxes[i] && down) res |= ButtonState.Pressed;
-			if (_previousButtonAxes[i] && !down) res |= ButtonState.Released;
-			_previousButtonAxes[i] = down;
-			_buttons[(int) trigger.Item1] = res;
+			_nextButtons[(int) trigger.Item1] |= down;
+		}
+		for (int i = 0; i < _nextButtons.Length; i++)
+		{
+			var previous = _buttons [i].HasFlag (ButtonState.Down);
+			var next = _nextButtons [i];
+			_buttons [i] = (next ? ButtonState.Down : ButtonState.Up) | (next ^ previous ? ButtonState.Switched : default);
 		}
 		_stickMain.X = joy.GetAxis(Layout.MainStick.X);
 		_stickMain.Y = -joy.GetAxis(Layout.MainStick.Y);

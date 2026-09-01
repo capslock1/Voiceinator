@@ -87,6 +87,7 @@ public class VoiceCommands
 		
 		addComm(["spell", "spill"], (owner, args, output, forceEnd) => 
 		{
+			if(args.Count == 1) owner._suppressFormat = true;
 			if(!forceEnd) return false;
 
 			string res = "";
@@ -107,13 +108,16 @@ public class VoiceCommands
 				output.Add(w);
 			}
 			addRes();
+			owner._suppressFormat = false;
 			return true;
 
 			void addRes()
 			{
+				owner._suppressFormat = false;
 				if(res.Length == 0) return;
-				output.Add(new(res));
+				owner.AddWordFormatted(output, res);
 				res = "";
+				owner._suppressFormat = true;
 			}
 		});
 
@@ -258,7 +262,6 @@ public class VoiceCommands
 				"dot" => ".",
 				"point" => ".",
 				"points" => ".",
-				"space" => " ",
 				"at" => "@",
 				"minus" => "-",
 				"dash" => "-",
@@ -336,6 +339,7 @@ public class VoiceCommands
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
 				Thread.Sleep(33);
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Enter);
+				Thread.Sleep(33);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Enter);
 				Thread.Sleep(33);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
@@ -344,6 +348,7 @@ public class VoiceCommands
 
 				case OutputAction.ActType.PressEnter:
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Enter);
+				Thread.Sleep(33);
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Enter);
 				Thread.Sleep(33);
 				break;
@@ -442,14 +447,14 @@ public class VoiceCommands
 		{
 			if (word.Length == 0) return;
 
-			if((inCommand && args.Count == 0) || _suppressFormat) // dont format if first argument of command
+			if(inCommand && args.Count == 0) // dont format if first argument of command
 				args.Add(new(word));
 			else AddWordFormatted(args, word);
 		}
 	}
 	void AddWordFormatted(List<OutputAction> args, string word)
 	{
-		if(_currentFormat == null)
+		if(_currentFormat == null || _suppressFormat)
 		{
 			args.Add(new(word));
 			return;

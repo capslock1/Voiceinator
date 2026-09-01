@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace Voiceinator;
 
@@ -30,8 +31,15 @@ public static class SimulatedInput
         SendInput((uint)Inputs.Length, Inputs, INPUT.Size);
 	}
 
-    public static void SendSpecial(Keycodes keycode)
+    public static void SendSpecial(Keycodes keycode, bool waitBetween = false)
     {
+		if (waitBetween)
+		{
+			StartKeystroke (keycode);
+			Thread.Sleep(33);
+			ReleaseKeystroke (keycode);
+			return;
+		}
         INPUT[] inputs = [KeycodeInput(keycode, false), KeycodeInput(keycode, true)];
 		SendInput(2, inputs, INPUT.Size);
     }

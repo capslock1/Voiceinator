@@ -76,6 +76,6 @@ public readonly record struct ControllerLayout(
 			// (NamedButton.DPadLeft, 9, .71f, .3f),
 			// (NamedButton.DPadUp, 9, 1, .2f),
 		},
-		(0,1), (6,2), true, true
+		(0,1), (5,2), true, true
 	);
 }

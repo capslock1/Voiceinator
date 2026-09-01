@@ -132,6 +132,7 @@ public class TranscriberMenu : UIElement
 		_actions.Clear();
 		_whitespace.Remove();
 		_cursorRenderer.Remove();
+		_currentFormatName.Text = "Current format: flat case";
 		foreach(var obj in _resultText) obj.Destroy();
 		_resultText.Clear();
 
