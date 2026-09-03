@@ -129,7 +129,7 @@ public class VoiceCommands
 			if(w.Length > 1) res += w.Substring(1);
 			return (res, false);
 		});
-		addFormat(["concatenate", "concatenates", "connect", "connects"], "connectwords", (w, first) => (w, true));
+		addFormat(["concatenate", "concatenates", "connect", "connects"], "connectwords", (w, first) => (w, !first));
 		addFormat(["sentence"], "Sentence case", (w, first) => 
 		{
 			if (!first) return (w, false);
@@ -173,6 +173,8 @@ public class VoiceCommands
 			[new("*"), noSpace],[noSpace, new("*")]);
 		addSurround(["string", "stream"], 
 			[new("\""), noSpace],[noSpace, new("\"")]);
+		addSurround(["character"], 
+			[new("'"), noSpace],[noSpace, new("'")]);
 		addSurround(["code"], 
 			[new("`"), noSpace],[noSpace, new("`")]);
 		addSurround(["spoiler"], 

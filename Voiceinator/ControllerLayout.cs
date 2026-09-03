@@ -63,6 +63,10 @@ public readonly record struct ControllerLayout(
 			(NamedButton.Control, 12),
 			(NamedButton.Shift, 13),
 			(NamedButton.Alt, 14),
+
+			(NamedButton.Control, 4),
+			(NamedButton.Shift, 5),
+			(NamedButton.Alt, 6),
 			
 			(NamedButton.DPadUp, 15),
 			(NamedButton.DPadRight, 16),
