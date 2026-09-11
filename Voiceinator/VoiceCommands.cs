@@ -50,6 +50,7 @@ public class VoiceCommands
 		addPunct(["multiply", "times"], "*", true, true);
 		addPunct(["quote", "quotes", "quoth", "quilt"], "\"", true, false);
 		addPunct(["unquote"], "\"");
+		addPunct(["constant"], "const", true, true);
 		addPunct(["space"], " ", false, false);
 		addComm(["nospace"],  (owner, args, output, forceEnd) => 
 		{
@@ -113,12 +114,53 @@ public class VoiceCommands
 
 			void addRes()
 			{
-				owner._suppressFormat = false;
 				if(res.Length == 0) return;
+				var suppress = owner._suppressFormat;
+				owner._suppressFormat = false;
 				owner.AddWordFormatted(output, res);
 				res = "";
-				owner._suppressFormat = true;
+				owner._suppressFormat = suppress;
 			}
+		});
+		addComm (["loop"],  (owner, args, output, forceEnd) => 
+		{
+			if(!forceEnd) return false;
+			output.Add(new("for(int i = 0; i < "));
+			output.Add(noSpace);
+			owner._formatFirstWord = true;
+			for(int i = 1; i < args.Count; i++)
+			{
+				var w = args[i];
+				output.Add(w);
+			}
+			output.Add(noSpace);
+			output.Add(new("; i++)"));
+			return true;
+		});
+		addComm (["number"],  (owner, args, output, forceEnd) =>
+		{
+			if (args.Count == 1) 
+			{
+				owner._suppressFormat = true;
+				return false;
+			}
+			TextToNumber converter = default;
+			for(int i = 1; i < args.Count; i++)
+			{
+				var w = args[i];
+				switch (converter.AddWord(w.AsUnicode))
+				{
+					case TextToNumber.OutputState.Unavailable:continue;
+					case TextToNumber.OutputState.Available:continue;
+					case TextToNumber.OutputState.RequiredConnectNext:
+					case TextToNumber.OutputState.NumberFinished:
+					case TextToNumber.OutputState.NumberFinishedRetryInput:
+					case TextToNumber.OutputState.NumberFinishedInputInvalid:
+					owner._suppressFormat = false;
+					return true;
+				}
+			}
+			return false;
 		});
 
 		addFormat(["flat", "default", "normal"], "flat case", null);
@@ -132,6 +174,7 @@ public class VoiceCommands
 		addFormat(["concatenate", "concatenates", "connect", "connects"], "connectwords", (w, first) => (w, !first));
 		addFormat(["sentence"], "Sentence case", (w, first) => 
 		{
+			if (w == "i") return ("I", false);
 			if (!first) return (w, false);
 			string res = w.Substring(0,1).ToUpper();
 			if(w.Length > 1) res += w.Substring(1);
