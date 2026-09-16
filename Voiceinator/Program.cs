@@ -12,7 +12,7 @@ using OpenTK.Windowing.Desktop;
 
 public class Program : ISlopModEvents
 {
-	public static Windo? MainWindow;
+	static Windo? _mainWindow;
 	public static void Main()
 	{
 		MainContext.Main();
@@ -20,8 +20,18 @@ public class Program : ISlopModEvents
 
 	public static void ReFloatWindow()
 	{
-		MainWindow?.AlwaysOnTop = false;
-		MainWindow?.AlwaysOnTop = true;
+		_mainWindow?.AlwaysOnTop = false;
+		_mainWindow?.AlwaysOnTop = true;
+	}
+
+	public static void FocusWindow()
+	{
+		_mainWindow?.Focus();
+	}
+
+	public static void CloseProgram()
+	{
+		_mainWindow?.Close ();
 	}
 
 	public static void OnModLoad()
@@ -46,7 +56,7 @@ public class Program : ISlopModEvents
 		Windo w = Windo.Create(new(new(512, 512), Title: "Voiceinator", TransparentFrameBuffer:true, Border: OpenTK.Windowing.Common.WindowBorder.Hidden));
 		w.CenterWindow();
 		w.Scene = mainScene;
-		MainWindow = w;
+		_mainWindow = w;
 		w.WindowTexture = mainScene.Renderers.FirstOfType<UIRenderer>()!.GetOutputTexture();
 		w.Closing += c =>
 		{
@@ -62,6 +72,6 @@ public class Program : ISlopModEvents
 
 		UIElement container = new();
 		mainScene.Children.Add(container);
-		container.UIChildren.Add(new ControllerListener());
+		container.UIChildren.Add(new ControllerLayoutDetector());
 	}
 }

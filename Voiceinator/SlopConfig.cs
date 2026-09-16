@@ -74,7 +74,7 @@ public static class SlopConfig
 					{
 						mode = FindName;
 						var newNode = new Node ();
-						nodeStack.Peek ().TrySetValue(currentName, new (newNode));
+						nodeStack.Peek ().TrySet(currentName, new (newNode));
 						nodeStack.Push(newNode);
 						break;
 					}
@@ -115,7 +115,7 @@ public static class SlopConfig
 				break;
 
 				case FindValue:
-				nodeStack.Peek ().TrySetValue(currentName, new (""));
+				nodeStack.Peek ().TrySet(currentName, new (""));
 				mode = FindName;
 				break;
 
@@ -126,7 +126,7 @@ public static class SlopConfig
 					break;
 				}
 				mode = FindName;
-				nodeStack.Peek ().TrySetValue(currentName, new (currentValue.ToString()));
+				nodeStack.Peek ().TrySet(currentName, new (currentValue.ToString()));
 				currentValue.Clear();
 				break;
 			}
@@ -142,7 +142,7 @@ public static class SlopConfig
 		
 		Node res = nodeStack.Peek ();
 		if (currentValue.Length > 0) 
-			res.TrySetValue(currentName, new (currentValue.ToString()));
+			res.TrySet(currentName, new (currentValue.ToString()));
 		while (nodeStack.TryPop (out var node))
 			res = node;
 		return res;
@@ -202,24 +202,48 @@ public static class SlopConfig
 		}
 	}
 
-	struct PairComparer : IComparer<KeyValuePair<string, Value>>
+	struct PairComparer : IComparer<KeyValuePair<string, Field>>
 	{
-		public int Compare(KeyValuePair<string, Value> x, KeyValuePair<string, Value> y)
+		public int Compare(KeyValuePair<string, Field> x, KeyValuePair<string, Field> y)
 		{
 			return StringComparer.InvariantCulture.Compare(x.Key, y.Key);
 		}
 	}
 
-	public sealed class Node : IEnumerable<KeyValuePair<string, Value>>
+	public sealed class Node : IEnumerable<KeyValuePair<string, Field>>
 	{
-		private Dictionary<string, Value> _values = new ();
+		private Dictionary<string, Field> _values = new ();
 
-		public IEnumerator<KeyValuePair<string, Value>> GetEnumerator() => _values.GetEnumerator();
+		public IEnumerator<KeyValuePair<string, Field>> GetEnumerator() => _values.GetEnumerator();
+
+		/// <summary>
+		/// Gets a named field as a string
+		/// </summary>
+		/// <returns>False if name wasnt found or if the field was a node</returns>
+		public bool TryGetString (string name, [NotNullWhen(true)] out string? value)
+		{
+			value = null;
+			if (! TryGetField (name, out var val)) return false;
+			if (val.GetValueOrDefault ().TryGetAsString (out value)) return true;
+			return false;
+		}
+
+		/// <summary>
+		/// Gets a named field as a node
+		/// </summary>
+		/// <returns>False if name wasnt found or if the field was a string</returns>
+		public bool TryGetNode (string name, [NotNullWhen(true)] out Node? value)
+		{
+			value = null;
+			if (! TryGetField (name, out var val)) return false;
+			if (val.GetValueOrDefault ().TryGetAsNode (out value)) return true;
+			return false;
+		}
 
 		/// <summary>
 		/// returns false if name wasnt found
 		/// </summary>
-		public bool TryGetValue (string name, [NotNullWhen(true)]out Value? value)
+		public bool TryGetField (string name, [NotNullWhen(true)]out Field? value)
 		{
 			value = default;
 			var path = name.Split('.', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);
@@ -228,7 +252,7 @@ public static class SlopConfig
 			value = new (this);
 			foreach (var n in path)
 			{
-				if (value.Value.TryGetAsNode (out Node? node) && node._values.TryGetValue (n, out Value val))
+				if (value.Value.TryGetAsNode (out Node? node) && node._values.TryGetValue (n, out Field val))
 				{
 					value = val;
 					continue;
@@ -241,7 +265,7 @@ public static class SlopConfig
 		/// <summary>
 		/// returns false if name contains { or } or = or \n or name is empty string or any part of the name starts //
 		/// </summary>
-		public bool TrySetValue(string name, Value value)
+		public bool TrySet(string name, Field value)
 		{
 			if (name.Contains ('{') || name.Contains ('}') || name.Contains ('=') || name.Contains ('\n')) return false;
 
@@ -252,7 +276,7 @@ public static class SlopConfig
 			for(int i = 0; i < path.Length - 1; i ++)
 			{
 				if (path [i].StartsWith ("//")) return false;
-				if (from._values.TryGetValue (path [i], out Value val) && val.TryGetAsNode (out Node? node))
+				if (from._values.TryGetValue (path [i], out Field val) && val.TryGetAsNode (out Node? node))
 				{
 					from = node;
 					continue;
@@ -272,18 +296,18 @@ public static class SlopConfig
 		}
 	}
 
-	public readonly record struct Value
+	public readonly record struct Field
 	{
 		private readonly object _value;
 		public readonly bool IsNode;
 
-		public Value (string value)
+		public Field (string value)
 		{
 			_value = value;
 			IsNode = false;
 		}
 
-		public Value (Node value) 
+		public Field (Node value) 
 		{
 			_value = value;
 			IsNode = true;
@@ -292,12 +316,12 @@ public static class SlopConfig
 		public bool TryGetAsString ([NotNullWhen(true)]out string? value)
 		{
 			value = IsNode ? null : Unsafe.As<string> (_value);
-			return !IsNode;
+			return !IsNode && _value is not null;
 		}
 		public bool TryGetAsNode ([NotNullWhen(true)]out Node? value)
 		{
 			value = IsNode ? Unsafe.As<Node> (_value) : null;
-			return IsNode;
+			return IsNode && _value is not null;
 		}
 	}
 }

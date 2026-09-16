@@ -80,6 +80,8 @@ public readonly struct Asset : ISerializableFromKey<(string?, string?, AssetLoad
     /// <returns>A string array containing the lines of the text.</returns>
     public string[] ReadAllLines(System.Text.Encoding? encoding = null)
     {
+        if (Creates)
+            Directory.CreateDirectory(Path.GetDirectoryName(FullFilePath)!);
         if(encoding == null)
             return File.ReadAllLines(FullFilePath!);
         return File.ReadAllLines(FullFilePath!, encoding);
@@ -88,13 +90,20 @@ public readonly struct Asset : ISerializableFromKey<(string?, string?, AssetLoad
     /// <summary>
     /// Reads all bytes in the file.
     /// </summary>
-    public byte[] ReadAllBytes() => File.ReadAllBytes(FullFilePath!);
+    public byte[] ReadAllBytes() 
+    {
+        if (Creates)
+            Directory.CreateDirectory(Path.GetDirectoryName(FullFilePath)!);
+        return File.ReadAllBytes(FullFilePath!);
+    }
 
     /// <summary>
     /// Reads all text in the file into a string.
     /// </summary>
     public string ReadAllText(System.Text.Encoding? encoding = null)
     {
+        if (Creates)
+            Directory.CreateDirectory(Path.GetDirectoryName(FullFilePath)!);
         if(encoding == null)
             return File.ReadAllText(FullFilePath!);
         return File.ReadAllText(FullFilePath!, encoding);

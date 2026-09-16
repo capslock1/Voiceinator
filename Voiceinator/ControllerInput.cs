@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
@@ -29,32 +31,41 @@ public class ControllerInput
 		// return !stick.HasFlag(NamedStick.Main) ? _stickMain : _stickAux;
 	}
 
-	public void Update(JoystickState joy)
+	public void Update(IReadOnlyList<JoystickState> joy)
 	{
+		var defaultJoy = joy.FirstOrDefault ();
+		if (defaultJoy is null) return;
+
+		JoystickState GetJoy (int id) => joy.FirstOrDefault(a => a.Id == id) ?? defaultJoy;
+
 		for (int i = 0; i < _nextButtons.Length; i++) _nextButtons [i] = false;
-		foreach (var but in Layout.ButtonMap.Span)
+		foreach (var (ID, Button, IndexOnController) in Layout.ButtonMap.Span)
 		{
-			if ((uint)but.Item1 >= (uint)_buttons.Length) continue;
-			if ((uint)but.Item2 >= (uint)joy.ButtonCount) continue;
-			_nextButtons[(int) but.Item1] |= joy.IsButtonDown(but.Item2);
+			if ((uint)Button >= (uint)_buttons.Length) continue;
+			if ((uint)IndexOnController >= (uint)GetJoy (ID).ButtonCount) continue;
+			
+			_nextButtons[(int) Button] |= GetJoy (ID).IsButtonDown(IndexOnController);
 		}
-		foreach (var trigger in Layout.AxisToButtonMap.Span)
+		foreach (var (ID, Button, IndexOnController, Neutral, Range) in Layout.AxisToButtonMap.Span)
 		{
-			if ((uint)trigger.Item1 >= (uint)_buttons.Length) continue;
-			if ((uint)trigger.Item2 >= (uint)joy.AxisCount) continue;
-			bool down = float.Abs (joy.GetAxis (trigger.Item2) - trigger.Neutral) > trigger.Range;
-			_nextButtons[(int) trigger.Item1] |= down;
+			if ((uint)Button >= (uint)_buttons.Length) continue;
+			if ((uint)IndexOnController >= (uint)GetJoy (ID).AxisCount) continue;
+			
+			bool down = float.Abs (GetJoy (ID).GetAxis (IndexOnController) - Neutral) > Range;
+			_nextButtons[(int) Button] |= down;
 		}
+
 		for (int i = 0; i < _nextButtons.Length; i++)
 		{
 			var previous = _buttons [i].HasFlag (ButtonState.Down);
 			var next = _nextButtons [i];
 			_buttons [i] = (next ? ButtonState.Down : ButtonState.Up) | (next ^ previous ? ButtonState.Switched : default);
 		}
-		_stickMain.X = joy.GetAxis(Layout.MainStick.X);
-		_stickMain.Y = -joy.GetAxis(Layout.MainStick.Y);
-		_stickAux.X = joy.GetAxis(Layout.AuxStick.X);
-		_stickAux.Y = -joy.GetAxis(Layout.AuxStick.Y);
+		_stickMain.X = GetJoy (Layout.MainHorizontal.ID).GetAxis(Layout.MainHorizontal.Index) * (Layout.MainHorizontal.Flip ? -1:1);
+		_stickMain.Y = GetJoy (Layout.MainVertical.ID).GetAxis(Layout.MainVertical.Index) * (Layout.MainVertical.Flip ? -1:1);
+		_stickAux.X = GetJoy (Layout.AuxHorizontal.ID).GetAxis(Layout.AuxHorizontal.Index) * (Layout.AuxHorizontal.Flip ? -1:1);
+		_stickAux.Y = GetJoy (Layout.AuxVertical.ID).GetAxis(Layout.AuxVertical.Index) * (Layout.AuxVertical.Flip ? -1:1);
+		
 		if (_stickMain.LengthSquared > 1) _stickMain.Normalize();
 		if (_stickAux.LengthSquared > 1) _stickAux.Normalize();
 	}
