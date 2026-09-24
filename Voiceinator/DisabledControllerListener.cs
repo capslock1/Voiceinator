@@ -6,21 +6,15 @@ using SlopperEngine.UI.Text;
 
 namespace Voiceinator;
 
-public class DisabledControllerListener : UIElement
+public class DisabledControllerListener(ControllerInput Controller) : UIElement
 {
-	ControllerInput _controller = new(ControllerLayout.FlightStick);
 	TextBox? _holdingShareOptions;
 	float _holdingTimer;
 
-	[OnInputUpdate]
-	void Input(InputUpdateArgs args)
+	[OnFrameUpdate]
+	void OnFrame(FrameUpdateArgs args)
 	{
-		var joy = args.GamepadState.FirstOrDefault(a => a != null);
-		if (joy == null) return;
-
-		_controller.Update(joy);
-
-		if (_controller.GetButton(NamedButton.Undisable1).HasFlag(ButtonState.Down) && _controller.GetButton(NamedButton.Undisable2).HasFlag(ButtonState.Down))
+		if (Controller.GetButton(NamedButton.Undisable1).HasFlag(ButtonState.Down) && Controller.GetButton(NamedButton.Undisable2).HasFlag(ButtonState.Down))
 		{
 			if (_holdingShareOptions == null)
 			{
@@ -34,11 +28,7 @@ public class DisabledControllerListener : UIElement
 			_holdingShareOptions = null;
 			_holdingTimer = 0;
 		}
-	}
-
-	[OnFrameUpdate]
-	void Update(FrameUpdateArgs args)
-	{
+		
 		if (_holdingShareOptions != null)
 		{
 			Program.ReFloatWindow();
@@ -47,7 +37,7 @@ public class DisabledControllerListener : UIElement
 			_holdingShareOptions.TextColor = Color4.White.Multiply(float.Sqrt(t));
 			if (t > 1)
 			{
-				(Parent as UIElement)!.UIChildren.Add(new ControllerListener());
+				(Parent as UIElement)!.UIChildren.Add(new ControllerListener(Controller));
 				Destroy();
 			}
 		}

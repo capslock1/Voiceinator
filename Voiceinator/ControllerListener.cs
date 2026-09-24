@@ -8,10 +8,12 @@ namespace Voiceinator;
 
 public class ControllerListener : UIElement
 {
-    public static float Deadzone = 0.02f;
+    public static float Deadzone = 0.15f;
     public static float MoveSensitivity = 50;
     public static float ScrollSensitivity = 25f;
-    public static float ScrollDirectionDeadzone = 0.02f;
+    public static float ScrollDirectionDeadzone = 0.4f;
+
+	public readonly ControllerInput Controller;
 
     Vector2 _floatMousePos;
     Vector2 _floatScrollPos;
@@ -23,13 +25,18 @@ public class ControllerListener : UIElement
     ControllerMenu? _auxMenu;
 	TranscriberMenu? _transcriberMenu;
 
-	ControllerInput _controller = new (ControllerLayout.FlightStick);
+	public ControllerListener(ControllerInput controller)
+	{
+		Controller = controller;
+	}
 
     public void SetMenu(ControllerMenu main, ControllerMenu? aux = null)
     {
         _mainMenu?.Destroy();
         _mainMenu = main;
         UIChildren.Add(main);
+		if(Controller.CurrentControllerLayout.MainIsThrottle)
+			main.ArrangeForThrottle();
 
         if(aux != null)
         {
@@ -37,9 +44,9 @@ public class ControllerListener : UIElement
             _auxMenu = aux;
             UIChildren.Add(aux);
 
-			if(_controller.Layout.SwapMenuPositions)
+			if(!Controller.CurrentControllerLayout.MainStickIsLeft)
 				(main.LocalShape, aux.LocalShape) = (aux.LocalShape, main.LocalShape);
-			if(_controller.Layout.AuxIsThrottle)
+			if(Controller.CurrentControllerLayout.AuxIsThrottle)
 				aux.ArrangeForThrottle();
         } 
     }
@@ -54,21 +61,16 @@ public class ControllerListener : UIElement
 		_transcriberMenu = null;
     }
 
-    [OnInputUpdate]
-    void Input(InputUpdateArgs args)
-    {
-        var joystick = args.GamepadState.FirstOrDefault(a => a != null);
-        if(joystick == null) return;
-
-		_controller.Update(joystick);
-
-        if (_controller.GetButton(NamedButton.MainMenu).HasFlag(ButtonState.Pressed))
+	[OnFrameUpdate]
+	void OnFrame(FrameUpdateArgs args)
+	{
+        if (Controller.GetButton(NamedButton.MainMenu).HasFlag(ButtonState.Pressed))
         {
             ClearMenus();
             SetMenu(Menus.MainMenu(this), null);
         }
 
-		if(_controller.GetButton(NamedButton.VoiceMenu).HasFlag(ButtonState.Pressed) && _transcriberMenu == null)
+		if(Controller.GetButton(NamedButton.VoiceMenu).HasFlag(ButtonState.Pressed) && _transcriberMenu == null)
 		{
 			ClearMenus();
 			_transcriberMenu = new(this);
@@ -77,17 +79,17 @@ public class ControllerListener : UIElement
 
 		if(_transcriberMenu == null)
 		{
-			if (_controller.GetButton(NamedButton.DPadUp).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow, true);
-			if (_controller.GetButton(NamedButton.DPadLeft).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow, true);
-			if (_controller.GetButton(NamedButton.DPadDown).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.DownArrow, true);
-			if (_controller.GetButton(NamedButton.DPadRight).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.RightArrow, true);
+			if (Controller.GetButton(NamedButton.DPadUp).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.UpArrow, true);
+			if (Controller.GetButton(NamedButton.DPadLeft).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.LeftArrow, true);
+			if (Controller.GetButton(NamedButton.DPadDown).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.DownArrow, true);
+			if (Controller.GetButton(NamedButton.DPadRight).HasFlag(ButtonState.Pressed)) SimulatedInput.SendSpecial(SimulatedInput.Keycodes.RightArrow, true);
 			
-			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Pressed))
+			if(Controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Pressed))
 			{
 				SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Control);
 				_controlHeldNoTranscriber = true;
 			}
-			if(_controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Released))
+			if(Controller.GetButton(NamedButton.Control).HasFlag(ButtonState.Released))
 			{
 				_controlHeldNoTranscriber = false;
 				SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Control);
@@ -122,16 +124,16 @@ public class ControllerListener : UIElement
             }
         }
 
-        _mainMenu?.Update(_controller.GetStick(NamedStick.MenuMain), _controller.GetButton(NamedButton.MenuConfirmLeft));
-        _auxMenu?.Update(_controller.GetStick(NamedStick.MenuAux), _controller.GetButton(NamedButton.MenuConfirmRight));
+        _mainMenu?.Update(Controller.GetStick(NamedStick.MenuMain), Controller.GetButton(NamedButton.MenuConfirmMain));
+        _auxMenu?.Update(Controller.GetStick(NamedStick.MenuAux), Controller.GetButton(NamedButton.MenuConfirmAux));
 
-		_transcriberMenu?.InputUpdate(_controller);
+		_transcriberMenu?.InputUpdate(Controller);
     }
 
     void SimulateMouseInput()
     {
-        Vector2 axis1 = _controller.GetStick (NamedStick.MouseMove);
-        Vector2 axis2 = _controller.GetStick (NamedStick.MouseScroll);
+        Vector2 axis1 = Controller.GetStick (NamedStick.MouseMove);
+        Vector2 axis2 = Controller.GetStick (NamedStick.MouseScroll);
 
         float moveMag = axis1.Length;
         if(moveMag > Deadzone)
@@ -166,37 +168,37 @@ public class ControllerListener : UIElement
             }
         }
 
-        if(_controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Pressed))
+        if(Controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Left);
-        if(_controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Released))
+        if(Controller.GetButton(NamedButton.ClickLeft).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Left);
             
-        if(_controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Pressed))
+        if(Controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Middle);
-        if(_controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Released))
+        if(Controller.GetButton(NamedButton.ClickMiddle).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Middle);
             
-        if(_controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Pressed))
+        if(Controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Pressed))
             SimulatedInput.Click(MouseButton.Right);
-        if(_controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Released))
+        if(Controller.GetButton(NamedButton.ClickRight).HasFlag(ButtonState.Released))
             SimulatedInput.Unclick(MouseButton.Right);
 
-        if(_controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && !_shiftHeldNoTranscriber)
+        if(Controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && !_shiftHeldNoTranscriber)
         {
             SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Shift);
             _shiftHeldNoTranscriber = true;
         }
-        if(!_controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && _shiftHeldNoTranscriber)
+        if(!Controller.GetButton(NamedButton.Shift).HasFlag(ButtonState.Down) && _shiftHeldNoTranscriber)
         {
             _shiftHeldNoTranscriber = false;
             SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Shift);
         }
-        if(_controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && !_altHeldNoTranscriber)
+        if(Controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && !_altHeldNoTranscriber)
         {
             SimulatedInput.StartKeystroke(SimulatedInput.Keycodes.Alt);
             _altHeldNoTranscriber = true;
         }
-        if(!_controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && _altHeldNoTranscriber)
+        if(!Controller.GetButton(NamedButton.Alt).HasFlag(ButtonState.Down) && _altHeldNoTranscriber)
         {
             _altHeldNoTranscriber = false;
             SimulatedInput.ReleaseKeystroke(SimulatedInput.Keycodes.Alt);

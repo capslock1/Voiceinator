@@ -45,7 +45,7 @@ to quit the program.";
 
 		if (ControllersMatchUpWithConfig(args.GamepadState))
 		{
-			(Parent as UIElement)!.UIChildren.Add(new ControllerListener());
+			//(Parent as UIElement)!.UIChildren.Add(new ControllerListener());
 			Destroy();
 			return;
 		}
@@ -58,12 +58,13 @@ to quit the program.";
 		{
 			
 		}
+		return false;
 	}
-
+/*
 	static (ControllerLayout layout, bool configMalformed) Deserialize (SlopConfig.Node layout)
 	{
-		List<(int ID, NamedButton Button, int IndexOnController)> ButtonMap = new (); 
-		List<(int ID, NamedButton Button, int IndexOnController, float Neutral, float Range)> AxisToButtonMap = new ();
+		List<(NamedButton Button, int IndexOnController)> ButtonMap = new (); 
+		List<(NamedButton Button, int IndexOnController, float Neutral, float Range)> AxisToButtonMap = new ();
 		bool MainIsLeft = false;
 
 		bool malformed = false;
@@ -90,15 +91,14 @@ to quit the program.";
 
 		bool TryButton (SlopConfig.Node node)
 		{
-			if (node.TryGetString("id", out string? idText) || !int.TryParse(idText, out int ID)
-			|| node.TryGetString("namedButton", out string? namedText) || !int.TryParse(namedText, out int ButtonName)
+			if (node.TryGetString("namedButton", out string? namedText) || !int.TryParse(namedText, out int ButtonName)
 			|| node.TryGetString("indexOnController", out string? indexControllerText) || !int.TryParse(indexControllerText, out int IndexOnController)
 			|| node.TryGetString("isAxis", out string? isAxis))
 			return false;
 
 			if (isAxis == "false")
 			{
-				ButtonMap.Add((ID, (NamedButton)ButtonName, IndexOnController));
+				ButtonMap.Add(((NamedButton)ButtonName, IndexOnController));
 				return true;
 			}
 			if (isAxis != "true") return false;
@@ -107,14 +107,13 @@ to quit the program.";
 			|| !node.TryGetString("range", out string? rangeText) || !float.TryParse(rangeText, out float Range))
 				return false;
 			
-			AxisToButtonMap.Add((ID, (NamedButton)ButtonName, IndexOnController, Neutral, Range));
+			AxisToButtonMap.Add(((NamedButton)ButtonName, IndexOnController, Neutral, Range));
 			return true;
 		}
 		
 		ControllerLayout.StickAxis TryAxis(string name)
 		{
 			if(!layout.TryGetNode(name, out var stick)
-			|| !stick.TryGetString("id", out string? idText) || !int.TryParse(idText, out int ID)
 			|| !stick.TryGetString("index", out string? indexText) || !int.TryParse(indexText, out int Index)
 			|| !stick.TryGetString("flip", out string? flipText))
 			{
@@ -127,5 +126,5 @@ to quit the program.";
 			malformed = true;
 			return new (-1, -1, false);
 		}
-	}
+	}*/
 }

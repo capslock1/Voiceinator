@@ -19,7 +19,7 @@ public enum NamedButton
 	DPadUp,
 	DPadRight,
 	DPadLeft,
-	MenuConfirmLeft,
-	MenuConfirmRight,
+	MenuConfirmMain,
+	MenuConfirmAux,
 	BUTTONCOUNT, // should come after every button
 }

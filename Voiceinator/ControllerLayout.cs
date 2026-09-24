@@ -3,14 +3,14 @@ using System;
 namespace Voiceinator;
 
 public readonly record struct ControllerLayout(
-	ReadOnlyMemory<(int ID, NamedButton Button, int IndexOnController)> ButtonMap, 
-	ReadOnlyMemory<(int ID, NamedButton Button, int IndexOnController, float Neutral, float Range)> AxisToButtonMap,
-	ControllerLayout.StickAxis MainHorizontal,
-	ControllerLayout.StickAxis MainVertical,
-	ControllerLayout.StickAxis AuxHorizontal,
-	ControllerLayout.StickAxis AuxVertical,
-	bool MainIsLeft = false
+	string Name,
+	string GUID,
+	string? DisambiguateName,
+	ReadOnlyMemory<(NamedButton Button, int IndexOnController)> ButtonMap, 
+	ReadOnlyMemory<(NamedButton Button, int IndexOnController, float Neutral, float Range)> AxisToButtonMap,
+	ReadOnlyMemory<ControllerLayout.StickAxis> AxisMap
 	)
 {
-	public readonly record struct StickAxis(int ID, int Index, bool Flip){} // Dead zone? Scroll dead zone?
+	public readonly record struct StickAxis(NamedStick Stick, bool IsVertical, int Index, bool Flip, float DeadZone){} 
+	public readonly record struct Full(ReadOnlyMemory<ControllerLayout> Controllers, bool MainStickIsLeft, bool MainIsThrottle, bool AuxIsThrottle){}
 }

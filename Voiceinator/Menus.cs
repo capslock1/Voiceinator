@@ -26,7 +26,7 @@ public static class Menus
                 new("Quick Keystrokes", a => SetQuickKeystrokes(a)),
 				new("Wordle", a => a.UIChildren.Add(new WordleSolver(a))),
 				new("Disable program", a => {
-					(a.Parent as UIElement)!.UIChildren.Add(new DisabledControllerListener());
+					(a.Parent as UIElement)!.UIChildren.Add(new DisabledControllerListener(listener.Controller));
 					a.Destroy();
 				})
             ], MainMenuShape);

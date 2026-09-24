@@ -68,10 +68,77 @@ public class Program : ISlopModEvents
 					Windo.AllWindows[i].Close();
 		};
 
-		// mainScene.Children.Add (new TestInput()); return;
+		// mainScene.Children.Add (new TestInput.All()); return;
 
 		UIElement container = new();
+		ControllerInput input = new(new (new ControllerLayout []
+		{
+			new ("T.16000M", 
+				"030000004f0400000ab1000000000000",
+				"right controller",
+				new (NamedButton, int) []
+				{
+					(NamedButton.ClickLeft, 0),
+					(NamedButton.ClickMiddle, 1),
+					(NamedButton.ClickRight, 3),
+					(NamedButton.MainMenu, 2),
+
+					(NamedButton.Control, 4),
+					(NamedButton.Alt, 5),
+					(NamedButton.Shift, 6),
+					(NamedButton.VoiceMenuControl, 4),
+					(NamedButton.VoiceMenuFindAuto, 5),
+					(NamedButton.VoiceMenuShift, 6),
+
+					(NamedButton.DPadDown, 18),
+					(NamedButton.DPadUp, 16),
+					(NamedButton.DPadRight, 17),
+					(NamedButton.DPadLeft, 19),
+			
+					(NamedButton.MenuConfirmMain, 0),
+				},
+				new (NamedButton, int, float, float) []
+				{
+					(NamedButton.MenuConfirmMain, 2, 0, 0.5f)
+				},
+				new ControllerLayout.StickAxis []
+				{
+					new(NamedStick.Main, false, 0, false, 0),
+					new(NamedStick.Main, true, 1, true, 0),
+				}),
+			new ("T.16000M", 
+				"030000004f0400000ab1000000000000",
+				"left controller",
+				new (NamedButton, int) []
+				{
+					(NamedButton.VoiceMenu, 3),
+
+					(NamedButton.Control, 4),
+					(NamedButton.Alt, 5),
+					(NamedButton.Shift, 6),
+					(NamedButton.VoiceMenuControl, 4),
+					(NamedButton.VoiceMenuFindAuto, 5),
+					(NamedButton.VoiceMenuShift, 6),
+
+					(NamedButton.DPadDown, 18),
+					(NamedButton.DPadUp, 16),
+					(NamedButton.DPadRight, 17),
+					(NamedButton.DPadLeft, 19),
+			
+					(NamedButton.MenuConfirmAux, 0),
+				},
+				new (NamedButton, int, float, float) [] 
+				{
+					(NamedButton.MenuConfirmAux, 2, 0, 0.5f)
+				},
+				new ControllerLayout.StickAxis [] 
+				{
+					new(NamedStick.MenuAux, false, 0, false, 0),
+					new(NamedStick.MenuAux, true, 1, true, 0),
+				}),
+		}, false, false, false));
 		mainScene.Children.Add(container);
-		container.UIChildren.Add(new ControllerLayoutDetector());
+		mainScene.Children.Add(input);
+		container.UIChildren.Add(new ControllerListener(input));
 	}
 }
