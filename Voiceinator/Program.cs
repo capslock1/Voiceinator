@@ -9,6 +9,7 @@ using SlopperEngine.UI.Base;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Windo = SlopperEngine.Windowing.Window;
 using OpenTK.Windowing.Desktop;
+using Voiceinator.InputHandling;
 
 public class Program : ISlopModEvents
 {
@@ -96,6 +97,7 @@ public class Program : ISlopModEvents
 					(NamedButton.DPadLeft, 19),
 			
 					(NamedButton.MenuConfirmMain, 0),
+					(NamedButton.Undisable1, 7),
 				},
 				new (NamedButton, int, float, float) []
 				{
@@ -126,6 +128,7 @@ public class Program : ISlopModEvents
 					(NamedButton.DPadLeft, 19),
 			
 					(NamedButton.MenuConfirmAux, 0),
+					(NamedButton.Undisable2, 7),
 				},
 				new (NamedButton, int, float, float) [] 
 				{

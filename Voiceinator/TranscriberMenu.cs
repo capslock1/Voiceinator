@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using OpenTK.Mathematics;
-using OpenTK.Windowing.GraphicsLibraryFramework;
+using Voiceinator.InputHandling;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Display;

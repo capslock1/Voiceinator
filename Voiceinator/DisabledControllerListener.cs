@@ -3,6 +3,7 @@ using OpenTK.Mathematics;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Text;
+using Voiceinator.InputHandling;
 
 namespace Voiceinator;
 

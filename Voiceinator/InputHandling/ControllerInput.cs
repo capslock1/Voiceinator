@@ -5,7 +5,8 @@ using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Text;
 
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
 
 public class ControllerInput : UIElement
 {

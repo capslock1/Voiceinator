@@ -4,7 +4,8 @@ using OpenTK.Mathematics;
 using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
 
 public class ControllerListener : UIElement
 {

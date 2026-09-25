@@ -1,6 +1,7 @@
 using System;
 
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
 
 public readonly record struct ControllerLayout(
 	string Name,

@@ -1,4 +1,6 @@
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
+
 
 public enum NamedButton
 {

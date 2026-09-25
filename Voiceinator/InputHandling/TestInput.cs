@@ -6,7 +6,8 @@ using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Display;
 using SlopperEngine.UI.Text;
 
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
 
 public class TestInput : UIElement
 {

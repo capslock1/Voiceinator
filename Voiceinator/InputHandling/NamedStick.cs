@@ -1,6 +1,7 @@
 using System;
 
-namespace Voiceinator;
+namespace Voiceinator.InputHandling;
+
 
 [Flags]
 public enum NamedStick
