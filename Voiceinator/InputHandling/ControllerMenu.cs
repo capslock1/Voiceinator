@@ -11,12 +11,12 @@ public class ControllerMenu : UIElement
     readonly UIElement _holder;
     readonly MenuItem[] _options;
     readonly TextBox[] _optionDisplays;
-    readonly ControllerListener _owner;
+    readonly MenuHandler _owner;
     readonly UIElement _cursor;
 
 	int _indexForceHold = -1;
 
-    public ControllerMenu(ControllerListener owner, MenuItem[] options, Box2 shape) : base(shape)
+    public ControllerMenu(MenuHandler owner, MenuItem[] options, Box2 shape) : base(shape)
     {
         _options = options;
         _owner = owner;

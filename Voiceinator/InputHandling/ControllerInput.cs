@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using SlopperEngine.Core;
@@ -89,7 +90,6 @@ public class ControllerInput : UIElement
 			{
 				currentFits = false;
 				j = -1;
-				break;
 			}
 		}
 		if (currentFits) 
@@ -100,8 +100,11 @@ public class ControllerInput : UIElement
 
 		for(int i = 0; i < layoutJoy.Length; i++)
 		{
+			if(_disambiguatedControllers[i] != -1)
+				continue;
+				
 			int formatAtICount = 0;
-			for(int j = i; j < layoutJoy.Length; j++)
+			for(int j = 0; j < layoutJoy.Length; j++)
 				if (layoutJoy[i].GUID == layoutJoy[j].GUID && layoutJoy[i].Name == layoutJoy[j].Name)
 					formatAtICount++;
 

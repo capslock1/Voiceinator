@@ -3,19 +3,22 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenTK.Mathematics;
+using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
+using SlopperEngine.UI.Display;
 using SlopperEngine.UI.Text;
-using Voiceinator.InputHandling;
 
 namespace Voiceinator;
 
-public class WordleSolver : UIElement
+public class WordleSolver : UIElement, IInputState
 {
 	int _indexSelected;
 	List<TextBox> _enteredLetters = new();
 	volatile bool _cancel;
-	ControllerListener _listener;
-	public WordleSolver(ControllerListener listener)
+	MenuHandler _listener;
+	ColorRectangle _selectIndicator;
+
+	public WordleSolver(MenuHandler listener)
 	{
 		UIElement entry = new(new(.4f,.5f,.6f,.9f));
 		UIChildren.Add(entry);
@@ -29,12 +32,13 @@ public class WordleSolver : UIElement
 				entry.UIChildren.Add(space);
 			}
 		SetMenus(false, false, listener);
+		listener.SetInputState(this);
 		_listener = listener;	
+		_enteredLetters[0].UIChildren.Add(_selectIndicator = new(new(0,-0.2f,1,0),Color4.White));
 	}
 
-	void SetMenus(bool keyboardHalf, bool cancel, ControllerListener listener)
+	void SetMenus(bool keyboardHalf, bool cancel, MenuHandler listener)
 	{
-		listener.ClearMenus();
 		listener.SetMenu(
 		new(listener,
 			[
@@ -69,6 +73,7 @@ public class WordleSolver : UIElement
 	{
 		if(raise) _indexSelected = int.Min(_indexSelected+1,_enteredLetters.Count);
 		else _indexSelected = int.Max(_indexSelected-1,0);
+		_enteredLetters[_indexSelected].UIChildren.Add(_selectIndicator);
 	}
 
 	void BruteForce()
@@ -159,9 +164,20 @@ public class WordleSolver : UIElement
 		}
 	}
 
+	[OnFrameUpdate]
+	void OnFrame(FrameUpdateArgs args)
+	{
+        _listener.CheckMenuButtons();
+	}
+
 	protected override void OnDestroyed()
 	{
 		_cancel = true;
+	}
+
+	void IInputState.OnStateExit()
+	{
+		Destroy();
 	}
 
 	struct SendChar : IDisposable

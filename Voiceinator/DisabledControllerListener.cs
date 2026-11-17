@@ -38,7 +38,7 @@ public class DisabledControllerListener(ControllerInput Controller) : UIElement
 			_holdingShareOptions.TextColor = Color4.White.Multiply(float.Sqrt(t));
 			if (t > 1)
 			{
-				(Parent as UIElement)!.UIChildren.Add(new ControllerListener(Controller));
+				(Parent as UIElement)!.UIChildren.Add(new MenuHandler(Controller));
 				Destroy();
 			}
 		}

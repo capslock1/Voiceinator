@@ -12,7 +12,7 @@ using SlopperEngine.UI.Text;
 
 namespace Voiceinator;
 
-public class TranscriberMenu : UIElement
+public class TranscriberMenu : UIElement, IInputState
 {
 	UIElement _wordsHolder = new();
 	TextBox _currentFormatName;
@@ -28,9 +28,12 @@ public class TranscriberMenu : UIElement
 	TextCursor _cursorRenderer = new();
 	int _closestAutoBefore;
 	int _closestAutoAfter;
+	ControllerInput _input;
 
-	public TranscriberMenu(ControllerListener owner)
+	public TranscriberMenu(MenuHandler owner)
 	{
+		_input = owner.Controller;
+		owner.SetInputState(this);
 		if(ParakeetListener.LoadState != ParakeetListener.ListenerState.Ready)
 			UIChildren.Add(_waitingForModel = new TextBox("Waiting for transcriber to load...", Color4.White, Color4.Black){Scale = 1});
 
@@ -169,7 +172,10 @@ public class TranscriberMenu : UIElement
 		}
 		
 		if(!ParakeetListener.VoiceOutput.TryDequeue(out var t))
+		{
+			InputUpdate(_input);
 			return;
+		}
 		
 		ParseSentence(t);
 		UpdateDisplay();
@@ -258,7 +264,7 @@ public class TranscriberMenu : UIElement
 		}
 	}
 
-	public void InputUpdate(ControllerInput joy)
+	void InputUpdate(ControllerInput joy)
 	{
 		bool shiftHeld = joy.GetButton(NamedButton.VoiceMenuShift).HasFlag (ButtonState.Down);
 		int controlHeld = joy.GetButton(NamedButton.VoiceMenuControl).HasFlag (ButtonState.Down) ? 5 : 1;
@@ -395,6 +401,11 @@ public class TranscriberMenu : UIElement
 				case '.':return true;
 			}
 		}
+	}
+
+	void IInputState.OnStateExit()
+	{
+		Destroy();
 	}
 
 	private class TextCursor : UIElement

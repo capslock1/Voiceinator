@@ -142,6 +142,6 @@ public class Program : ISlopModEvents
 		}, false, false, false));
 		mainScene.Children.Add(container);
 		mainScene.Children.Add(input);
-		container.UIChildren.Add(new ControllerListener(input));
+		container.UIChildren.Add(new MenuHandler(input));
 	}
 }

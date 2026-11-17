@@ -49,7 +49,9 @@ public struct TextToNumber()
 			_parseState = _parseState == InputState.Negative ? InputState.NegativeWithPoint : InputState.WithPoint;
 			return OutputState.RequiredConnectNext;
 			default:
+			if (num > 99){
 			
+			}
 			return OutputState.Available;
 		}
 	}

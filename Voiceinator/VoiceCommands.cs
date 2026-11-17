@@ -22,9 +22,9 @@ public class VoiceCommands
 
 		addPunct(["period"], ".");
 		addPunct(["ellipsies", "ellipses"], "...");
-		addPunct(["dot", "axis", "access", "dots"], ".", false, false);
+		addPunct(["dot", "axis", "access", "dots", "point"], ".", false, false);
 		addPunct(["comma", "come", "coma", "con", "karma", "kama"], ",");
-		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled", "yellow"], "!");
+		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled", "yellow", "loud", "allowed", "louder", "aloud"], "!");
 		addPunct(["question"], "?");
 		addPunct(["semicolon"], ";");
 		addPunct(["colon"], ":");
@@ -52,7 +52,7 @@ public class VoiceCommands
 		addPunct(["unquote"], "\"");
 		addPunct(["constant"], "const", true, true);
 		addPunct(["space"], " ", false, false);
-		addComm(["nospace"],  (owner, args, output, forceEnd) => 
+		addComm(["nospace", "no"],  (owner, args, output, forceEnd) => 
 		{
 			output.Add(noSpace);
 			return true;
@@ -86,7 +86,7 @@ public class VoiceCommands
 			return true;
 		});
 		
-		addComm(["spell", "spill"], (owner, args, output, forceEnd) => 
+		addComm(["spell", "spill", "spelled"], (owner, args, output, forceEnd) => 
 		{
 			if(args.Count == 1) owner._suppressFormat = true;
 			if(!forceEnd) return false;
@@ -171,7 +171,6 @@ public class VoiceCommands
 			if(w.Length > 1) res += w.Substring(1);
 			return (res, false);
 		});
-		addFormat(["concatenate", "concatenates", "connect", "connects"], "connectwords", (w, first) => (w, !first));
 		addFormat(["sentence"], "Sentence case", (w, first) => 
 		{
 			if (w == "i") return ("I", false);
@@ -224,10 +223,16 @@ public class VoiceCommands
 			[new("||"), noSpace],[noSpace, new("||")]);
 		addSurround(["parentheses", "parenthesis"], 
 			[new("("), noSpace],[noSpace, new(")")]);
+		addSurround(["call"], 
+			[noSpace, new("("), noSpace],[noSpace, new(")")]);
+		addSurround(["if"], 
+			[new("if("), noSpace],[noSpace, new(")")]);
 		addSurround(["brackets"], 
 			[new("{"), noSpace],[noSpace, new("}")]);
 		addSurround(["index"], 
-			[new("["), noSpace],[noSpace, new("]")]);
+			[noSpace, new("["), noSpace],[noSpace, new("]")]);
+		addSurround(["generic"], 
+			[noSpace, new("<"), noSpace],[noSpace, new(">")]);
 
 		_allCommands = commands.AsReadOnly();
 

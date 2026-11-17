@@ -18,7 +18,7 @@ public static class Menus
     public static readonly Color4<Rgba> ForegrDisabled = new (1,1,1,1f);
     public static readonly Color4<Rgba> ForegrEnabled = new (1,1,1,1);
 
-    public static ControllerMenu MainMenu(ControllerListener listener)
+    public static ControllerMenu MainMenu(MenuHandler listener)
     {
         return new(listener, [
                 new("Close", a => a.ClearMenus()),
@@ -33,7 +33,7 @@ public static class Menus
             ], MainMenuShape);
     }
 
-    public static void SetKeyboard(bool uppercase, bool keyboardHalf, SelectedKeys keys, ControllerListener listener)
+    public static void SetKeyboard(bool uppercase, bool keyboardHalf, SelectedKeys keys, MenuHandler listener)
     {        
         listener.SetMenu(
 
@@ -84,7 +84,7 @@ public static class Menus
         }
     }
 
-    public static void SetKeystroke(bool keyboardHalf, bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, SimulatedInput.Keycodes letter, ControllerListener listener)
+    public static void SetKeystroke(bool keyboardHalf, bool controlHeld, bool altHeld, bool shiftHeld, bool superHeld, SimulatedInput.Keycodes letter, MenuHandler listener)
     {
 		uint charIndex = (uint)(letter - SimulatedInput.Keycodes.A);
 		string chara;
@@ -132,7 +132,7 @@ public static class Menus
         );
     }
 	
-	public static void SetQuickKeystrokes(ControllerListener listener)
+	public static void SetQuickKeystrokes(MenuHandler listener)
 	{
 		listener.ClearMenus();
 		listener.SetMenu(new(listener, [
