@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenTK.Mathematics;
-using SlopperEngine.Core;
 using SlopperEngine.UI.Base;
 using SlopperEngine.UI.Display;
 using SlopperEngine.UI.Text;
@@ -164,12 +163,6 @@ public class WordleSolver : UIElement, IInputState
 		}
 	}
 
-	[OnFrameUpdate]
-	void OnFrame(FrameUpdateArgs args)
-	{
-        _listener.CheckMenuButtons();
-	}
-
 	protected override void OnDestroyed()
 	{
 		_cancel = true;
@@ -178,6 +171,11 @@ public class WordleSolver : UIElement, IInputState
 	void IInputState.OnStateExit()
 	{
 		Destroy();
+	}
+
+	void IInputState.Update(MenuHandler handler)
+	{
+        _listener.CheckMenuButtons();
 	}
 
 	struct SendChar : IDisposable

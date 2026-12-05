@@ -21,7 +21,7 @@ public class VoiceCommands
 		OutputAction noSpace = new(OutputAction.ActType.NoSpace);
 
 		addPunct(["period"], ".");
-		addPunct(["ellipsies", "ellipses"], "...");
+		addPunct(["ellipsies", "ellipses", "ellipsis"], "...");
 		addPunct(["dot", "axis", "access", "dots", "point"], ".", false, false);
 		addPunct(["comma", "come", "coma", "con", "karma", "kama"], ",");
 		addPunct(["exclamation", "exclaim", "exclaimed", "yell", "yelled", "yellow", "loud", "allowed", "louder", "aloud"], "!");

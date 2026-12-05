@@ -148,8 +148,7 @@ public class TranscriberMenu : UIElement, IInputState
 		_wordsHolder.UIChildren.Add(_cursorRenderer);
 	}
 
-	[OnFrameUpdate]
-	void Update(FrameUpdateArgs args)
+	void IInputState.Update(MenuHandler handler)
 	{
 		if(ParakeetListener.LoadState != ParakeetListener.ListenerState.Ready)
 		{

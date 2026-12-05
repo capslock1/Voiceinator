@@ -27,8 +27,12 @@ public static class Menus
                 new("Quick Keystrokes", a => SetQuickKeystrokes(a)),
 				new("Wordle", a => a.UIChildren.Add(new WordleSolver(a))),
 				new("Disable program", a => {
-					(a.Parent as UIElement)!.UIChildren.Add(new DisabledControllerListener(listener.Controller));
-					a.Destroy();
+					a.SetFallbackInputState(new DoNothing());
+					a.ClearMenus();
+				}),
+				new(listener.FallbackInputState is null ? "wasd" : "normal", a => {
+					a.SetFallbackInputState(listener.FallbackInputState is null ? new WASDController() : null);
+					listener.SetMenu(MainMenu(listener));
 				})
             ], MainMenuShape);
     }
